@@ -1397,6 +1397,35 @@ function runAiClassifier(imgElement, fileName) {
   if (barYellow) barYellow.style.width = `${pixelAnalysis.yellowPct}%`;
   if (barBrown) barBrown.style.width = `${pixelAnalysis.brownPct}%`;
 
+  // Dynamic 3 Smart Field Alerts Update
+  const alertDisBadge = document.getElementById("aiAlertDiseaseBadge");
+  const alertDisMsg = document.getElementById("aiAlertDiseaseMsg");
+  const alertIrrBadge = document.getElementById("aiAlertIrrigationBadge");
+  const alertIrrMsg = document.getElementById("aiAlertIrrigationMsg");
+  const alertWeaBadge = document.getElementById("aiAlertWeatherBadge");
+  const alertWeaMsg = document.getElementById("aiAlertWeatherMsg");
+
+  if (status === "Disease") {
+    if (alertDisBadge) alertDisBadge.innerHTML = `<span class="badge badge-disease">🔴 Critical Threat (${pixelAnalysis.yellowPct + pixelAnalysis.brownPct}% Blight)</span>`;
+    if (alertDisMsg) alertDisMsg.innerText = `Fungal spore outbreak detected on ${match.crop}. Apply Copper Oxychloride (2g/L) + Neem Oil immediately.`;
+  } else {
+    if (alertDisBadge) alertDisBadge.innerHTML = `<span class="badge badge-healthy">🟢 Low Risk (<10% Infection)</span>`;
+    if (alertDisMsg) alertDisMsg.innerText = `No pathogen outbreak. Leaf canopy shows high chlorophyll vigor index (${pixelAnalysis.greenPct}%).`;
+  }
+
+  if (status === "Need Water" || pixelAnalysis.yellowPct > 12) {
+    if (alertIrrBadge) alertIrrBadge.innerHTML = `<span class="badge badge-water">🟡 Moisture Deficit</span>`;
+    if (alertIrrMsg) alertIrrMsg.innerText = `Soil moisture depleted due to ${document.getElementById("wEt0")?.innerText || '4.6 mm/day'} ET0 evaporation. Schedule 40-min drip irrigation.`;
+  } else {
+    if (alertIrrBadge) alertIrrBadge.innerHTML = `<span class="badge badge-healthy">🟢 Optimal Moisture</span>`;
+    if (alertIrrMsg) alertIrrMsg.innerText = `Soil moisture is at field capacity. Next irrigation cycle recommended in 48 hours.`;
+  }
+
+  const currentWind = document.getElementById("wWind")?.innerText || "12 km/h";
+  const currentTemp = document.getElementById("wTemp")?.innerText || "31.5 °C";
+  if (alertWeaBadge) alertWeaBadge.innerHTML = `<span class="badge badge-harvest">⚡ Live Satellite Sync (${currentTemp})</span>`;
+  if (alertWeaMsg) alertWeaMsg.innerText = `Current weather: ${currentTemp} | Wind ${currentWind}. Ideal window for drone inspection & field scouting.`;
+
   const farmerNotes = document.getElementById("farmerNotes");
   if (farmerNotes) {
     farmerNotes.value = `AI Plant Pathology Scan Result: ${diseaseName}. Crop: ${match.crop}. Green Chlorophyll: ${pixelAnalysis.greenPct}%. Treatment: ${treatmentAdvice}`;

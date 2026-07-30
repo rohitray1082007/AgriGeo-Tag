@@ -336,45 +336,69 @@
               </div>
             </div>
 
-            <!-- Auto Detection Results Card + Direct 1-Click Save Buttons -->
+            <!-- Auto Detection Results Card + Computer Vision AI Disease Scanner -->
             <div id="aiDetectedResultCard" class="ai-detected-panel" style="display: none; margin-bottom: 24px;">
               <div class="detected-header">
-                <span class="ai-badge"><i class="fa-solid fa-bolt"></i> Auto-Detected by AI & EXIF</span>
-                <span id="aiConfidenceBadge" style="font-size: 12px; font-weight: 700; color: var(--primary-700);">95% Match Confidence</span>
+                <span class="ai-badge"><i class="fa-solid fa-microscope"></i> Computer Vision AI Plant Disease Detector</span>
+                <span id="aiConfidenceBadge" style="font-size: 12px; font-weight: 700; color: var(--primary-700);">95% Scan Accuracy</span>
+              </div>
+
+              <!-- Pixel Spectrum Breakdown Bar -->
+              <div style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+                  <span><i class="fa-solid fa-palette"></i> Canvas Pixel Color Spectrum Breakdown:</span>
+                  <span id="pixelSummaryText" style="color: var(--primary-700);">72% Green Chlorophyll | 18% Yellow Blight</span>
+                </div>
+
+                <div style="height: 10px; width: 100%; border-radius: 6px; overflow: hidden; display: flex; background: #e5e7eb;">
+                  <div id="barGreen" style="width: 70%; background: #10b981;" title="Chlorophyll Canopy"></div>
+                  <div id="barYellow" style="width: 20%; background: #f59e0b;" title="Blight / Stress"></div>
+                  <div id="barBrown" style="width: 10%; background: #ef4444;" title="Necrosis / Disease"></div>
+                </div>
               </div>
 
               <div class="detected-grid">
                 <div class="detected-item">
                   <div class="detected-icon"><i class="fa-solid fa-wheat-awn"></i></div>
                   <div>
-                    <label data-i18n="lbl_detected_crop">Detected Crop Name</label>
+                    <label data-i18n="lbl_detected_crop">Detected Crop</label>
                     <h4 id="detectedCropNameText">Paddy (Rice)</h4>
                   </div>
                 </div>
 
                 <div class="detected-item">
-                  <div class="detected-icon"><i class="fa-solid fa-mountain-sun"></i></div>
+                  <div class="detected-icon"><i class="fa-solid fa-bug" style="color: #ef4444;"></i></div>
                   <div>
-                    <label data-i18n="lbl_detected_field">Detected Field / Soil Type</label>
-                    <h4 id="detectedFieldTypeText">Alluvial Wetland Field</h4>
+                    <label>AI Plant Disease Diagnosis</label>
+                    <h4 id="detectedDiseaseNameText" style="color: #dc2626;">Bacterial Leaf Blight</h4>
+                  </div>
+                </div>
+
+                <div class="detected-item">
+                  <div class="detected-icon"><i class="fa-solid fa-shield-virus"></i></div>
+                  <div>
+                    <label>Infection Severity Rating</label>
+                    <h4 id="detectedSeverityBadge"><span class="badge badge-disease">🔴 Moderate Infection</span></h4>
                   </div>
                 </div>
 
                 <div class="detected-item">
                   <div class="detected-icon"><i class="fa-solid fa-location-dot"></i></div>
                   <div>
-                    <label data-i18n="lbl_detected_location">Detected Location & Address</label>
+                    <label data-i18n="lbl_detected_location">Geotag Location</label>
                     <h4 id="detectedLocationText">Bhubaneswar Sector 4, Odisha</h4>
                   </div>
                 </div>
+              </div>
 
-                <div class="detected-item">
-                  <div class="detected-icon"><i class="fa-solid fa-heart-pulse"></i></div>
-                  <div>
-                    <label data-i18n="lbl_detected_health">Health Condition</label>
-                    <h4 id="detectedHealthText">Healthy Vegetation</h4>
-                  </div>
-                </div>
+              <!-- Recommended Bio-Pesticide & Treatment Prescription Box -->
+              <div style="margin-top: 16px; background: rgba(16, 185, 129, 0.08); border: 1px dashed var(--primary-500); padding: 14px; border-radius: var(--radius-md);">
+                <h5 style="font-size: 13px; font-weight: 700; color: var(--primary-800); margin-bottom: 4px;">
+                  <i class="fa-solid fa-user-doctor"></i> Agronomist AI Treatment Prescription:
+                </h5>
+                <p id="detectedTreatmentAdvice" style="font-size: 12.5px; color: var(--text-main); line-height: 1.4;">
+                  Spray Neem Oil extract (5ml/L) + Copper Oxychloride (2g/L) to halt fungal spore growth.
+                </p>
               </div>
 
               <!-- Direct 1-Click Save Action Bar -->

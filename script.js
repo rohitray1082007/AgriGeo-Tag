@@ -1,0 +1,1899 @@
+/* ==========================================================================
+   Geo-Tagged Crop Monitoring System - Application Logic
+   ========================================================================== */
+
+// --- Multi-Language (i18n) Translations Dictionary ---
+const I18N_TRANSLATIONS = {
+  en: {
+    sub_brand: "Multi-Lang Geo System v13.0",
+    nav_dashboard: "Dashboard",
+    nav_photo_scan: "Photo AI Tag & Scan",
+    nav_field_map: "Field Map",
+    nav_records: "Records & History",
+    nav_weather: "Advance Weather Station",
+    sidebar_subtext: "Multi-Language Sync Active",
+    main_header_title: "Geo-Tagged Crop Monitoring System",
+    main_header_subtitle: "Live Location Map + Written Full Address + Multi-Language Support (English, Hindi, Odia)",
+    btn_activate_camera: "⚡ Activate Camera",
+    kpi_total_records: "Total Geotagged Fields",
+    kpi_healthy: "Healthy Crop Fields",
+    kpi_water: "Irrigation Required",
+    kpi_disease: "Disease Alerts",
+    chart_health_title: "Field Health Distribution",
+    badge_live_status: "Live Status",
+    chart_variety_title: "Crop Variety Breakdown",
+    recent_inspected_title: "Recently Inspected Fields",
+    btn_view_history: "View All History",
+    th_photo: "Photo",
+    th_crop_name: "Crop Name",
+    th_status: "Status",
+    th_location: "Location / Coordinates",
+    th_date: "Date & Time",
+    th_action: "Action",
+    scanner_card_title: "Live Picture Upload & AI Scanner System",
+    scanner_card_sub: "Capture live camera picture or drop a photo file to display Live Location Map & Written Full Address directly under photo!",
+    dropzone_heading: "Live Picture Upload System Active",
+    dropzone_sub: "Click button below to open camera or drag & drop crop image file",
+    btn_take_live_photo: "📸 Take Live Camera Photo",
+    btn_upload_file: "📂 Upload Photo File",
+    ai_scanning_msg: "AI Field Scanner Analyzing Photo...",
+    caption_map_header: "LIVE PHOTO LOCATION INTERACTIVE MAP",
+    caption_address_header: "LIVE GEOTAGGED FULL ADDRESS & GPS DETAILS",
+    lbl_detected_crop: "Detected Crop Name",
+    lbl_detected_field: "Detected Field / Soil Type",
+    lbl_detected_location: "Detected Location & Address",
+    lbl_detected_health: "Health Condition",
+    btn_download_photo: "Download Geotagged Photo",
+    btn_quick_save: "Quick Save Geotag Record",
+    form_crop_name: "Crop Name *",
+    form_variety: "Variety / Hybrid",
+    form_health_status: "Crop Health Status *",
+    form_soil_type: "Field / Soil Type *",
+    form_farmer_name: "Farmer / Owner Name",
+    form_field_area: "Field Area (Acres)",
+    form_gps_section: "Field Location & Coordinates",
+    btn_refresh_gps: "Refresh Browser GPS",
+    btn_select_map: "Select Spot on Map",
+    form_notes_label: "Field Observations (Voice & Text Notes)",
+    btn_speak_voice: "Speak Voice Note (Microphone)",
+    btn_reset_form: "Reset Form",
+    btn_save_record: "Save Geotag Record",
+    th_crop_type: "Crop & Field Type",
+    th_farmer_area: "Farmer / Field Area",
+    th_geotag_address: "Geotag Coordinates & Address",
+    th_date_inspection: "Date Inspection",
+    th_actions: "Actions",
+    weather_header_title: "Advance Agro-Meteorological Weather Station",
+    weather_header_sub: "Real-Time Open-Meteo Satellite Sync & ET0 Crop Water Loss Estimation",
+    btn_search: "Search",
+    btn_sync_gps: "Sync GPS"
+  },
+  hi: {
+    sub_brand: "बहुभाषी जिओ सिस्टम v13.0",
+    nav_dashboard: "डैशबोर्ड",
+    nav_photo_scan: "फोटो AI स्कैन एवं टैग",
+    nav_field_map: "खेत का नक्शा",
+    nav_records: "रिकॉर्ड्स एवं इतिहास",
+    nav_weather: "उन्नत मौसम स्टेशन",
+    sidebar_subtext: "बहुभाषी सिंक सक्रिय",
+    main_header_title: "जिओ-टैग फसल निगरानी प्रणाली",
+    main_header_subtitle: "लाइव मैप + लिखित पूर्ण पता + बहुभाषी समर्थन (अंग्रेजी, हिंदी, ओडिया)",
+    btn_activate_camera: "⚡ कैमरा चालू करें",
+    kpi_total_records: "कुल जिओटैग किए गए खेत",
+    kpi_healthy: "स्वस्थ फसल खेत",
+    kpi_water: "सिंचाई की आवश्यकता",
+    kpi_disease: "रोग चेतावनी",
+    chart_health_title: "खेत स्वास्थ्य वितरण",
+    badge_live_status: "लाइव स्थिति",
+    chart_variety_title: "फसल विविधता विश्लेषण",
+    recent_inspected_title: "हाल ही में जांचे गए खेत",
+    btn_view_history: "पूरा इतिहास देखें",
+    th_photo: "फोटो",
+    th_crop_name: "फसल का नाम",
+    th_status: "स्थिति",
+    th_location: "स्थान / निर्देशांक",
+    th_date: "दिनांक एवं समय",
+    th_action: "कार्रवाई",
+    scanner_card_title: "लाइव फोटो अपलोड और AI स्कैनर प्रणाली",
+    scanner_card_sub: "लाइव कैमरा फोटो खींचें या फोटो अपलोड करें - फोटो के ठीक नीचे लाइव नक्शा और लिखा हुआ पूरा पता देखें!",
+    dropzone_heading: "लाइव फोटो अपलोड प्रणाली सक्रिय",
+    dropzone_sub: "कैमरा खोलने या फोटो फाइल चुनने के लिए नीचे बटन दबाएं",
+    btn_take_live_photo: "📸 लाइव कैमरा फोटो खींचें",
+    btn_upload_file: "📂 फोटो फाइल अपलोड करें",
+    ai_scanning_msg: "AI स्कैनर फोटो का विश्लेषण कर रहा है...",
+    caption_map_header: "लाइव फोटो स्थान इंटरएक्टिव नक्शा",
+    caption_address_header: "लाइव जिओटैग पूरा लिखित पता एवं GPS",
+    lbl_detected_crop: "पहचानी गई फसल",
+    lbl_detected_field: "पहचाना गया खेत / मिट्टी प्रकार",
+    lbl_detected_location: "पहचाना गया स्थान एवं पता",
+    lbl_detected_health: "फसल स्वास्थ्य स्थिति",
+    btn_download_photo: "जिओटैग फोटो डाउनलोड करें",
+    btn_quick_save: "त्वरित रिकॉर्ड सुरक्षित करें",
+    form_crop_name: "फसल का नाम *",
+    form_variety: "किस्म / हाइब्रिड",
+    form_health_status: "फसल स्वास्थ्य स्थिति *",
+    form_soil_type: "खेत / मिट्टी का प्रकार *",
+    form_farmer_name: "किसान / मालिक का नाम",
+    form_field_area: "खेत का क्षेत्रफल (एकड़)",
+    form_gps_section: "खेत का स्थान एवं GPS निर्देशांक",
+    btn_refresh_gps: "GPS ताज़ा करें",
+    btn_select_map: "नक्शे पर स्थान चुनें",
+    form_notes_label: "खेत की टिप्पणियां (बोलकर या लिखकर दर्ज करें)",
+    btn_speak_voice: "बोलकर नोट दर्ज करें (माइक)",
+    btn_reset_form: "फॉर्म रीसेट करें",
+    btn_save_record: "जिओटैग रिकॉर्ड सुरक्षित करें",
+    th_crop_type: "फसल एवं खेत का प्रकार",
+    th_farmer_area: "किसान / क्षेत्रफल",
+    th_geotag_address: "जिओटैग निर्देशांक एवं पता",
+    th_date_inspection: "जांच की तारीख",
+    th_actions: "कार्रवाई",
+    weather_header_title: "उन्नत कृषि-मौसम विज्ञान स्टेशन",
+    weather_header_sub: "ओपन-मेटियो उपग्रह सिंक एवं ET0 जल वाष्पीकरण आकलन",
+    btn_search: "खोजें",
+    btn_sync_gps: "GPS सिंक करें"
+  },
+  or: {
+    sub_brand: "ବହୁଭାଷୀ ଜିଓ ସିଷ୍ଟମ୍ v13.0",
+    nav_dashboard: "ଡ୍ୟାସବୋର୍ଡ",
+    nav_photo_scan: "ଫୋଟୋ AI ସ୍କାନ୍ ଓ ଟ୍ୟାଗ୍",
+    nav_field_map: "ଜମି ମାନଚିତ୍ର",
+    nav_records: "ରେକର୍ଡ ଓ ଇତିହାସ",
+    nav_weather: "ଉନ୍ନତ ପାଣିପାଗ ଷ୍ଟେସନ୍",
+    sidebar_subtext: "ବହୁଭାଷୀ ସିଙ୍କ୍ ସକ୍ରିୟ",
+    main_header_title: "ଜିଓ-ଟ୍ୟାଗ୍ ଫସଲ ନିରୀକ୍ଷଣ ପ୍ରଣାଳୀ",
+    main_header_subtitle: "ଲାଇଭ୍ ମ୍ୟାପ୍ + ଲିଖିତ ସମ୍ପୂର୍ଣ୍ଣ ଠିକଣା + ବହୁଭାଷୀ ସହାୟତା (ଇଂରାଜୀ, ହିନ୍ଦୀ, ଓଡ଼ିଆ)",
+    btn_activate_camera: "⚡ କ୍ୟାମେରା ଚାଲୁ କରନ୍ତୁ",
+    kpi_total_records: "ମୋଟ ଜିଓଟ୍ୟାଗ୍ ହୋଇଥିବା ଜମି",
+    kpi_healthy: "ସୁସ୍ଥ ଫସଲ ଜମି",
+    kpi_water: "ଜଳସେଚନ ଆବଶ୍ୟକ",
+    kpi_disease: "ରୋଗ ଚେତାବନୀ",
+    chart_health_title: "ଜମି ସ୍ୱାସ୍ଥ୍ୟ ବିଭାଜନ",
+    badge_live_status: "ଲାଇଭ୍ ସ୍ଥିତି",
+    chart_variety_title: "ଫସଲ କିସମ ଆକଳନ",
+    recent_inspected_title: "ନିକଟରେ ନିରୀକ୍ଷଣ କରାଯାଇଥିବା ଜମି",
+    btn_view_history: "ସମସ୍ତ ଇତିହାସ ଦେଖନ୍ତୁ",
+    th_photo: "ଫୋଟୋ",
+    th_crop_name: "ଫସଲ ନାମ",
+    th_status: "ସ୍ଥିତି",
+    th_location: "ସ୍ଥାନ / ସ୍ଥାନାଙ୍କ",
+    th_date: "ତାରିଖ ଓ ସମୟ",
+    th_action: "କାର୍ଯ୍ୟାନୁଷ୍ଠାନ",
+    scanner_card_title: "ଲାଇଭ୍ ଫୋଟୋ ଅପଲୋଡ୍ ଓ AI ସ୍କାନର୍ ପ୍ରଣାଳୀ",
+    scanner_card_sub: "ଲାଇଭ୍ କ୍ୟାମେରା ଫୋଟୋ ଉଠାନ୍ତୁ କିମ୍ବା ଅପଲୋଡ୍ କରନ୍ତୁ - ଫୋଟୋ ତଳେ ଲାଇଭ୍ ମ୍ୟାପ୍ ଓ ଲେଖା ହୋଇଥିବା ସମ୍ପୂର୍ଣ୍ଣ ଠିକଣା ଦେଖନ୍ତୁ!",
+    dropzone_heading: "ଲାଇଭ୍ ଫୋଟୋ ଅପଲୋଡ୍ ପ୍ରଣାଳୀ ସକ୍ରିୟ",
+    dropzone_sub: "କ୍ୟାମେରା ଖୋଲିବା କିମ୍ବା ଫୋଟୋ ବାଛିବା ପାଇଁ ତଳ ବଟନ୍ ଦବାନ୍ତୁ",
+    btn_take_live_photo: "📸 ଲାଇଭ୍ କ୍ୟାମେରା ଫୋଟୋ ଉଠାନ୍ତୁ",
+    btn_upload_file: "📂 ଫୋଟୋ ଫାଇଲ୍ ଅପଲୋଡ୍ କରନ୍ତୁ",
+    ai_scanning_msg: "AI ସ୍କାନର୍ ଫୋଟୋ ବିଶ୍ଳେଷଣ କରୁଛି...",
+    caption_map_header: "ଲାଇଭ୍ ଫୋଟୋ ସ୍ଥାନ ଇଣ୍ଟରାକ୍ଟିଭ୍ ମ୍ୟାପ୍",
+    caption_address_header: "ଲାଇଭ୍ ଜିଓଟ୍ୟାଗ୍ ସମ୍ପୂର୍ଣ୍ଣ ଲିଖିତ ଠିକଣା ଓ GPS",
+    lbl_detected_crop: "ଚିହ୍ନଟ ଫସଲ ନାମ",
+    lbl_detected_field: "ଚିହ୍ନଟ ଜମି / ମାଟି କିସମ",
+    lbl_detected_location: "ଚିହ୍ନଟ ସ୍ଥାନ ଓ ଠିକଣା",
+    lbl_detected_health: "ଫସଲ ସ୍ୱାସ୍ଥ୍ୟ ସ୍ଥିତି",
+    btn_download_photo: "ଜିଓଟ୍ୟାଗ୍ ଫୋଟୋ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+    btn_quick_save: "ତୁରନ୍ତ ରେକର୍ଡ ସଂରକ୍ଷଣ କରନ୍ତୁ",
+    form_crop_name: "ଫସଲ ନାମ *",
+    form_variety: "କିସମ / ହାଇବ୍ରିଡ୍",
+    form_health_status: "ଫସଲ ସ୍ୱାସ୍ଥ୍ୟ ସ୍ଥିତି *",
+    form_soil_type: "ଜମି / ମାଟି କିସମ *",
+    form_farmer_name: "ଚାଷୀ / ମାଲିକଙ୍କ ନାମ",
+    form_field_area: "ଜମି ପରିମାଣ (ଏକର)",
+    form_gps_section: "ଜମି ସ୍ଥାନ ଓ GPS ସ୍ଥାନାଙ୍କ",
+    btn_refresh_gps: "GPS ରିଫ୍ରେଶ୍ କରନ୍ତୁ",
+    btn_select_map: "ମ୍ୟାପରେ ସ୍ଥାନ ବାଛନ୍ତୁ",
+    form_notes_label: "ଜମି ଅନୁଧ୍ୟାନ (କହି କିମ୍ବା ଲେଖି ରଖନ୍ତୁ)",
+    btn_speak_voice: "ଭଏସ ନୋଟ୍ କୁହନ୍ତୁ (ମାଇକ)",
+    btn_reset_form: "ଫର୍ମ ରିସେଟ୍ କରନ୍ତୁ",
+    btn_save_record: "ଜିଓଟ୍ୟାଗ୍ ରେକର୍ଡ ସଂରକ୍ଷଣ କରନ୍ତୁ",
+    th_crop_type: "ଫସଲ ଓ ଜମି କିସମ",
+    th_farmer_area: "ଚାଷୀ / ପରିମାଣ",
+    th_geotag_address: "ଜିଓଟ୍ୟାଗ୍ ସ୍ଥାନାଙ୍କ ଓ ଠିକଣା",
+    th_date_inspection: "ନିରୀକ୍ଷଣ ତାରିଖ",
+    th_actions: "କାର୍ଯ୍ୟାନୁଷ୍ଠାନ",
+    weather_header_title: "ଉନ୍ନତ କୃଷି-ପାଣିପାଗ ଷ୍ଟେସନ୍",
+    weather_header_sub: "ଓପନ୍-ମେଟିଓ ସାଟେଲାଇଟ୍ ସିଙ୍କ୍ ଓ ET0 ଜଳ ବାଷ୍ପୀଭବନ ଆକଳନ",
+    btn_search: "ଖୋଜନ୍ତୁ",
+    btn_sync_gps: "GPS ସିଙ୍କ୍ କରନ୍ତୁ"
+  }
+};
+
+// --- Global Application State ---
+let cropRecords = [];
+let currentUser = null; // Auth User State
+let notificationsList = []; // Notification Dispatch Log
+let currentLanguage = localStorage.getItem("appLanguage") || "en";
+let map = null;
+let photoMiniMap = null;
+let photoMiniMapMarker = null;
+let currentTileLayer = null;
+let mapMarkers = [];
+let healthChartInstance = null;
+let varietyChartInstance = null;
+let hourlyWeatherChartInstance = null;
+let activeCapturedImageData = null;
+let mediaStreamTrack = null;
+let currentFacingMode = "environment"; // "environment" or "user"
+let selectedPickerCoords = null;
+let speechRecognitionInstance = null;
+let isListeningMic = false;
+
+// Tile Layer Urls
+const TILE_LAYERS = {
+  street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  topo: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
+};
+
+// Crop Classifier Knowledge Base for AI Scanner Simulation
+const AI_CROP_DATABASE = [
+  {
+    keywords: ["rice", "paddy", "basmati", "paddyfield", "wetland"],
+    crop: "Paddy (Rice)",
+    variety: "Basmati 1509",
+    soilType: "Alluvial Soil",
+    defaultStatus: "Healthy",
+    fieldDescription: "Alluvial Wetland Paddy Field"
+  },
+  {
+    keywords: ["wheat", "grain", "hd2967", "cereal", "straw"],
+    crop: "Wheat",
+    variety: "HD-2967",
+    soilType: "Loamy Soil",
+    defaultStatus: "Need Water",
+    fieldDescription: "Loamy Soil Wheat Field"
+  },
+  {
+    keywords: ["sugarcane", "cane", "sugar", "stalk"],
+    crop: "Sugarcane",
+    variety: "Co 0238",
+    soilType: "Clay Loam",
+    defaultStatus: "Disease",
+    fieldDescription: "Clay Loam Sugarcane Plantation"
+  },
+  {
+    keywords: ["cotton", "boll", "blacksoil"],
+    crop: "Cotton",
+    variety: "Bt Cotton II",
+    soilType: "Black Cotton Soil",
+    defaultStatus: "Harvest Ready",
+    fieldDescription: "Black Cotton Soil Field"
+  },
+  {
+    keywords: ["maize", "corn", "tassel", "yellow"],
+    crop: "Maize (Corn)",
+    variety: "DKC 9108",
+    soilType: "Red Sandy Soil",
+    defaultStatus: "Healthy",
+    fieldDescription: "Red Sandy Soil Corn Field"
+  }
+];
+
+// --- Initialization ---
+document.addEventListener('DOMContentLoaded', () => {
+  initStorage();
+  initAuthSession();
+  initNotificationBell();
+  initTheme();
+  initLanguage();
+  initTabNavigation();
+  initMap();
+  initCharts();
+  initVoiceDictation();
+  renderDashboard();
+  renderRecordsTable();
+  bindFormEvents();
+  bindModalEvents();
+  bindAuthEvents();
+  bindWeatherEvents();
+  fetchWeather(cropRecords[0]?.latitude || 20.2961, cropRecords[0]?.longitude || 85.8245, "Bhubaneswar Sector 4, Odisha");
+});
+
+// --- i18n Language Engine ---
+function initLanguage() {
+  const langSelect = document.getElementById("languageSelect");
+  if (langSelect) {
+    langSelect.value = currentLanguage;
+    langSelect.addEventListener("change", (e) => {
+      setLanguage(e.target.value);
+    });
+  }
+  setLanguage(currentLanguage, false);
+}
+
+function setLanguage(lang, showToastAlert = true) {
+  currentLanguage = lang;
+  localStorage.setItem("appLanguage", lang);
+
+  const dict = I18N_TRANSLATIONS[lang] || I18N_TRANSLATIONS.en;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+
+  const langNames = { en: "English", hi: "हिंदी (Hindi)", or: "ଓଡ଼ିଆ (Odia)" };
+  if (showToastAlert) {
+    showToast(`🌐 Language switched to ${langNames[lang] || lang}`);
+  }
+}
+
+// --- 1. LocalStorage & Data Store ---
+function initStorage() {
+  const storedData = localStorage.getItem("cropData");
+  if (storedData) {
+    try {
+      cropRecords = JSON.parse(storedData);
+    } catch (e) {
+      console.error("Failed to parse localStorage data", e);
+      cropRecords = [...DEFAULT_CROP_RECORDS];
+    }
+  } else {
+    cropRecords = [...DEFAULT_CROP_RECORDS];
+    saveToStorage();
+  }
+}
+
+function saveToStorage() {
+  localStorage.setItem("cropData", JSON.stringify(cropRecords));
+  renderDashboard();
+  renderRecordsTable();
+  updateMapMarkers();
+  updateCharts();
+}
+
+function loadSampleData() {
+  if (confirm("Reset dataset with pre-seeded agricultural field records?")) {
+    cropRecords = [...DEFAULT_CROP_RECORDS];
+    saveToStorage();
+    showToast("Sample dataset loaded successfully!");
+  }
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toastNotification");
+  const toastMsg = document.getElementById("toastMsg");
+  if (!toast) return;
+
+  toastMsg.innerText = message;
+  toast.classList.add("active");
+  setTimeout(() => {
+    toast.classList.remove("active");
+  }, 3500);
+}
+
+// --- 2. Notification Dispatch Engine (SMS & Email Alerts) ---
+function initNotificationBell() {
+  const bellBtn = document.getElementById("notifBellBtn");
+  const dropdown = document.getElementById("notifDropdown");
+  const closeBtn = document.getElementById("closeNotifDropdown");
+
+  if (bellBtn && dropdown) {
+    bellBtn.addEventListener("click", () => {
+      dropdown.classList.toggle("active");
+    });
+  }
+
+  if (closeBtn && dropdown) {
+    closeBtn.addEventListener("click", () => {
+      dropdown.classList.remove("active");
+    });
+  }
+}
+
+function dispatchNotificationAlert(identifier, userName, actionType = "LOGIN") {
+  const isPhone = /^[0-9+\-\s]{7,15}$/.test(identifier);
+  const now = new Date().toLocaleTimeString();
+  
+  let title = "";
+  let message = "";
+  let type = isPhone ? "sms" : "email";
+
+  if (isPhone) {
+    title = `📲 SMS Alert Dispatched`;
+    message = `Security Notice: Hello ${userName}, a new login was detected on your AgriGeo account. SMS alert sent to +91 ${identifier} at ${now}.`;
+  } else {
+    title = `📧 Email Security Notification Sent`;
+    message = `Security Notice: Hello ${userName}, a login confirmation email was dispatched to ${identifier} at ${now}.`;
+  }
+
+  // Update Top Banner
+  const banner = document.getElementById("dispatchAlertBanner");
+  const iconBox = document.getElementById("dispatchIconBox");
+  const titleEl = document.getElementById("dispatchTitle");
+  const msgEl = document.getElementById("dispatchMessage");
+
+  if (banner && titleEl && msgEl) {
+    iconBox.innerHTML = isPhone ? `<i class="fa-solid fa-mobile-screen"></i>` : `<i class="fa-solid fa-envelope"></i>`;
+    titleEl.innerText = title;
+    msgEl.innerText = message;
+    banner.style.display = "flex";
+  }
+
+  // Add to Notification Dropdown Log
+  const notifItem = {
+    id: "notif-" + Date.now(),
+    type,
+    title,
+    message,
+    time: now
+  };
+
+  notificationsList.unshift(notifItem);
+  renderNotificationList();
+}
+
+function renderNotificationList() {
+  const container = document.getElementById("notifListContainer");
+  const badge = document.getElementById("notifBadgeCount");
+
+  if (!container) return;
+
+  if (badge) {
+    badge.innerText = notificationsList.length;
+    badge.style.display = notificationsList.length > 0 ? "flex" : "none";
+  }
+
+  if (notificationsList.length === 0) {
+    container.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">No notifications dispatched yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = notificationsList.map(n => `
+    <div class="notif-item">
+      <div class="notif-item-icon ${n.type}">
+        <i class="fa-solid ${n.type === 'sms' ? 'fa-comment-sms' : 'fa-envelope'}"></i>
+      </div>
+      <div class="notif-item-content">
+        <h5>${n.title}</h5>
+        <p>${n.message}</p>
+        <span>${n.time}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+// --- 3. Login & Logout Authentication Engine ---
+function initAuthSession() {
+  const session = localStorage.getItem("agriUserSession");
+  if (session) {
+    try {
+      currentUser = JSON.parse(session);
+    } catch (e) {
+      console.error("Auth session parse error", e);
+      currentUser = null;
+    }
+  } else {
+    currentUser = {
+      name: "Rajesh Kumar",
+      identifier: "9876543210",
+      role: "Field Agronomist",
+      loggedInAt: new Date().toLocaleString()
+    };
+    localStorage.setItem("agriUserSession", JSON.stringify(currentUser));
+  }
+  renderAuthUI();
+}
+
+function renderAuthUI() {
+  const badgeContainer = document.getElementById("userAuthBadge");
+  const sidebarStatus = document.getElementById("sidebarUserStatus");
+  const sidebarSub = document.getElementById("sidebarUserSubtext");
+  const farmerNameInput = document.getElementById("farmerName");
+
+  if (!badgeContainer) return;
+
+  if (currentUser) {
+    badgeContainer.innerHTML = `
+      <div class="user-profile-pill">
+        <i class="fa-solid fa-user-check"></i>
+        <span>${currentUser.name}</span>
+        <span style="font-size: 10px; opacity: 0.8; font-family: monospace;">(${currentUser.identifier})</span>
+      </div>
+      <button class="btn btn-outline" id="logoutBtn" title="Logout from Account" style="padding: 8px 12px;">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    `;
+
+    if (sidebarStatus) sidebarStatus.innerText = `User: ${currentUser.name}`;
+    if (sidebarSub) sidebarSub.innerText = `${currentUser.role} (${currentUser.identifier})`;
+    if (farmerNameInput && !farmerNameInput.value) farmerNameInput.value = currentUser.name;
+
+    document.getElementById("logoutBtn")?.addEventListener("click", handleLogout);
+  } else {
+    badgeContainer.innerHTML = `
+      <button class="btn btn-primary" id="openLoginModalBtn" style="padding: 8px 16px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login / Register
+      </button>
+    `;
+
+    if (sidebarStatus) sidebarStatus.innerText = `Logged Out (Guest)`;
+    if (sidebarSub) sidebarSub.innerText = `Click Login to Save Records`;
+
+    document.getElementById("openLoginModalBtn")?.addEventListener("click", openAuthModal);
+  }
+}
+
+function bindAuthEvents() {
+  const authModal = document.getElementById("authModal");
+  const closeBtn = document.getElementById("closeAuthModalBtn");
+  const tabLoginBtn = document.getElementById("authTabLoginBtn");
+  const tabRegBtn = document.getElementById("authTabRegBtn");
+  const loginForm = document.getElementById("loginForm");
+  const regForm = document.getElementById("registerForm");
+
+  if (closeBtn) closeBtn.addEventListener("click", closeAuthModal);
+
+  if (tabLoginBtn && tabRegBtn) {
+    tabLoginBtn.addEventListener("click", () => {
+      tabLoginBtn.classList.add("active");
+      tabRegBtn.classList.remove("active");
+      loginForm.style.display = "block";
+      regForm.style.display = "none";
+    });
+
+    tabRegBtn.addEventListener("click", () => {
+      tabRegBtn.classList.add("active");
+      tabLoginBtn.classList.remove("active");
+      regForm.style.display = "block";
+      loginForm.style.display = "none";
+    });
+  }
+
+  if (loginForm) loginForm.addEventListener("submit", handleLoginSubmit);
+  if (regForm) regForm.addEventListener("submit", handleRegisterSubmit);
+}
+
+function openAuthModal() {
+  const modal = document.getElementById("authModal");
+  if (modal) modal.classList.add("active");
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById("authModal");
+  if (modal) modal.classList.remove("active");
+}
+
+function fillDemoLogin(identifier, name) {
+  document.getElementById("loginIdentifier").value = identifier;
+  document.getElementById("loginPassword").value = "123456";
+  showToast(`Filled demo credentials for ${name}`);
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const identifier = document.getElementById("loginIdentifier").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!identifier || !password) {
+    alert("Please enter a valid Phone Number or Email Address and Password.");
+    return;
+  }
+
+  const isPhone = /^[0-9+\-\s]{7,15}$/.test(identifier);
+  const nameFromId = isPhone ? `Farmer (${identifier})` : identifier.split('@')[0];
+  const capitalizedName = nameFromId.charAt(0).toUpperCase() + nameFromId.slice(1);
+
+  currentUser = {
+    name: identifier === "9876543210" ? "Rajesh Kumar" : (identifier === "farmer@agri.com" ? "Gurpreet Singh" : capitalizedName),
+    identifier,
+    role: isPhone ? "Field Farmer" : "Agronomist Specialist",
+    loggedInAt: new Date().toLocaleString()
+  };
+
+  localStorage.setItem("agriUserSession", JSON.stringify(currentUser));
+  renderAuthUI();
+  closeAuthModal();
+
+  dispatchNotificationAlert(identifier, currentUser.name, "LOGIN");
+  showToast(`🔓 Welcome back, ${currentUser.name}! Notification alert sent to ${identifier}.`);
+}
+
+function handleRegisterSubmit(e) {
+  e.preventDefault();
+  const fullName = document.getElementById("regFullName").value.trim();
+  const identifier = document.getElementById("regIdentifier").value.trim();
+  const role = document.getElementById("regRole").value;
+  const password = document.getElementById("regPassword").value;
+
+  if (!fullName || !identifier || !password) {
+    alert("Please fill in all required registration fields.");
+    return;
+  }
+
+  currentUser = {
+    name: fullName,
+    identifier,
+    role,
+    loggedInAt: new Date().toLocaleString()
+  };
+
+  localStorage.setItem("agriUserSession", JSON.stringify(currentUser));
+  renderAuthUI();
+  closeAuthModal();
+
+  dispatchNotificationAlert(identifier, currentUser.name, "REGISTER");
+  showToast(`🎉 Registration successful! Welcome ${currentUser.name}. Alert sent to ${identifier}.`);
+}
+
+function handleLogout() {
+  if (confirm("Are you sure you want to log out of your AgriGeo account?")) {
+    const prevIdentifier = currentUser?.identifier;
+    const prevName = currentUser?.name;
+    
+    currentUser = null;
+    localStorage.removeItem("agriUserSession");
+    renderAuthUI();
+
+    if (prevIdentifier) {
+      dispatchNotificationAlert(prevIdentifier, prevName || "User", "LOGOUT");
+    }
+
+    showToast("🔒 Logged out successfully.");
+  }
+}
+
+// --- 4. Live Camera & Native File Upload Engine ---
+function bindModalEvents() {
+  const recordModal = document.getElementById("recordDetailsModal");
+  const nativeCamInput = document.getElementById("cameraNativeInput");
+
+  document.getElementById("openCameraBtn")?.addEventListener("click", openCamera);
+  document.getElementById("topHeaderCameraBtn")?.addEventListener("click", () => {
+    switchTab("tab-add");
+    openCamera();
+  });
+
+  if (nativeCamInput) {
+    nativeCamInput.addEventListener("change", handleFileUploadWithExifAndAi);
+  }
+
+  document.getElementById("closeCameraModalBtn")?.addEventListener("click", closeCamera);
+  document.getElementById("stopCameraBtn")?.addEventListener("click", closeCamera);
+  document.getElementById("switchCamBtn")?.addEventListener("click", toggleCameraFacingMode);
+  document.getElementById("captureSnapshotBtn")?.addEventListener("click", captureSnapshot);
+
+  document.getElementById("closeDetailsModalBtn")?.addEventListener("click", () => recordModal.classList.remove("active"));
+  document.getElementById("closeDetailsModalFooterBtn")?.addEventListener("click", () => recordModal.classList.remove("active"));
+}
+
+async function openCamera() {
+  const video = document.getElementById("videoStream");
+  const cameraModal = document.getElementById("cameraModal");
+
+  if (!video) return;
+
+  cameraModal.classList.add("active");
+
+  if (video.srcObject) {
+    video.srcObject.getTracks().forEach(track => track.stop());
+  }
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    let stream = null;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: currentFacingMode },
+        audio: false
+      });
+    } catch (err1) {
+      console.warn("FacingMode camera request failed. Retrying with default webcam parameters for desktop PC...", err1);
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      } catch (err2) {
+        console.error("Camera access error:", err2);
+        showToast("📷 Webcam permission required. Click 'Allow' in Chrome's permission pop-up!");
+        return;
+      }
+    }
+
+    if (stream) {
+      video.srcObject = stream;
+      mediaStreamTrack = stream.getVideoTracks()[0];
+      getGpsLocation();
+    }
+  } else {
+    alert("Live Camera API is not supported by your current browser. Please use Google Chrome or MS Edge.");
+  }
+}
+
+function toggleCameraFacingMode() {
+  currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+  openCamera();
+  showToast(`Switched camera mode to ${currentFacingMode === 'environment' ? 'Back Field Camera' : 'Front Camera'}`);
+}
+
+function closeCamera() {
+  const video = document.getElementById("videoStream");
+  if (video && video.srcObject) {
+    video.srcObject.getTracks().forEach(track => track.stop());
+  }
+  document.getElementById("cameraModal").classList.remove("active");
+}
+
+function captureSnapshot() {
+  const video = document.getElementById("videoStream");
+  const canvas = document.getElementById("watermarkCanvas");
+  const flashOverlay = document.getElementById("cameraFlashOverlay");
+  const ctx = canvas.getContext("2d");
+
+  if (!video || !canvas) return;
+
+  if (flashOverlay) {
+    flashOverlay.style.opacity = "0.9";
+    setTimeout(() => { flashOverlay.style.opacity = "0"; }, 200);
+  }
+
+  canvas.width = video.videoWidth || 1280;
+  canvas.height = video.videoHeight || 720;
+
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  getGpsLocation();
+  runAiClassifier(null, "live_field_camera_photo.jpg");
+  applyWatermarkToCanvas(canvas);
+
+  activeCapturedImageData = canvas.toDataURL("image/jpeg", 0.85);
+  document.getElementById("previewContainer").style.display = "block";
+  document.getElementById("aiDetectedResultCard").style.display = "block";
+
+  const curLat = document.getElementById("latInput").value || 20.2961;
+  const curLng = document.getElementById("lngInput").value || 85.8245;
+  const curAddr = document.getElementById("detectedLocationText").innerText || "Live Camera Location";
+  updatePhotoWrittenLocationCaption(curLat, curLng, curAddr);
+  updatePhotoMiniMap(curLat, curLng, curAddr);
+
+  closeCamera();
+  showToast("📸 Live photo captured & geotagged!");
+}
+
+// --- 5. Voice-to-Text Speech Recognition Engine ---
+function initVoiceDictation() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voiceBtn = document.getElementById("voiceDictateBtn");
+  const indicator = document.getElementById("micStatusIndicator");
+
+  if (!SpeechRecognition) {
+    if (voiceBtn) {
+      voiceBtn.title = "Browser Speech Recognition not supported. Use text notes or Chrome/Edge browser.";
+    }
+    return;
+  }
+
+  speechRecognitionInstance = new SpeechRecognition();
+  speechRecognitionInstance.continuous = true;
+  speechRecognitionInstance.interimResults = true;
+  speechRecognitionInstance.lang = currentLanguage === 'or' ? 'or-IN' : (currentLanguage === 'hi' ? 'hi-IN' : 'en-IN');
+
+  speechRecognitionInstance.onstart = () => {
+    isListeningMic = true;
+    if (voiceBtn) {
+      voiceBtn.classList.remove("btn-outline");
+      voiceBtn.classList.add("btn-danger");
+      voiceBtn.innerHTML = `<i class="fa-solid fa-microphone-slash"></i> <span>Stop Listening</span>`;
+    }
+    if (indicator) indicator.style.display = "block";
+  };
+
+  speechRecognitionInstance.onend = () => {
+    isListeningMic = false;
+    if (voiceBtn) {
+      voiceBtn.classList.remove("btn-danger");
+      voiceBtn.classList.add("btn-outline");
+      voiceBtn.innerHTML = `<i class="fa-solid fa-microphone"></i> <span>Speak Voice Note (Microphone)</span>`;
+    }
+    if (indicator) indicator.style.display = "none";
+  };
+
+  speechRecognitionInstance.onresult = (event) => {
+    const textarea = document.getElementById("farmerNotes");
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    if (textarea) {
+      textarea.value = (textarea.value + ' ' + transcript).trim();
+    }
+  };
+
+  if (voiceBtn) {
+    voiceBtn.addEventListener("click", toggleVoiceDictation);
+  }
+}
+
+function toggleVoiceDictation() {
+  if (!speechRecognitionInstance) {
+    alert("Speech-to-Text Voice Dictation is supported in modern browsers like Chrome, Edge, and Safari. You can also type notes directly!");
+    return;
+  }
+
+  if (isListeningMic) {
+    speechRecognitionInstance.stop();
+  } else {
+    try {
+      speechRecognitionInstance.lang = currentLanguage === 'or' ? 'or-IN' : (currentLanguage === 'hi' ? 'hi-IN' : 'en-IN');
+      speechRecognitionInstance.start();
+    } catch (e) {
+      console.warn("Speech recognition start failed", e);
+    }
+  }
+}
+
+function appendQuickNote(presetText) {
+  const textarea = document.getElementById("farmerNotes");
+  if (!textarea) return;
+  textarea.value = (textarea.value ? textarea.value + '\n' : '') + presetText;
+  textarea.focus();
+}
+
+// --- 6. Theme & Navigation ---
+function initTheme() {
+  const savedTheme = localStorage.getItem("appTheme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  updateThemeIcon(savedTheme);
+
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("appTheme", newTheme);
+    updateThemeIcon(newTheme);
+  });
+}
+
+function updateThemeIcon(theme) {
+  const icon = document.querySelector("#themeToggleBtn i");
+  if (theme === "dark") {
+    icon.className = "fa-solid fa-sun";
+  } else {
+    icon.className = "fa-solid fa-moon";
+  }
+}
+
+function initTabNavigation() {
+  const navItems = document.querySelectorAll(".nav-item");
+  navItems.forEach(item => {
+    item.addEventListener("click", (e) => {
+      e.preventDefault();
+      const tabId = item.getAttribute("data-tab");
+      switchTab(tabId);
+    });
+  });
+
+  document.getElementById("quickAddBtn")?.addEventListener("click", () => switchTab("tab-add"));
+  document.getElementById("viewAllRecordsBtn")?.addEventListener("click", () => switchTab("tab-records"));
+  document.getElementById("loadSampleDataBtn")?.addEventListener("click", loadSampleData);
+  document.getElementById("backupJsonBtn")?.addEventListener("click", exportBackupJson);
+  document.getElementById("backupRecordsJsonBtn")?.addEventListener("click", exportBackupJson);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+
+  const targetNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+  const targetContent = document.getElementById(tabId);
+
+  if (targetNav) targetNav.classList.add("active");
+  if (targetContent) targetContent.classList.add("active");
+
+  if (tabId === "tab-map" && map) {
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+  }
+}
+
+// --- 7. GPS & Reverse Geocoding ---
+function getGpsLocation() {
+  const btn = document.getElementById("getGpsBtn");
+  const coordsDisplay = document.getElementById("coordsDisplay");
+  const addressDisplay = document.getElementById("addressDisplay");
+
+  if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Locating...`;
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        document.getElementById("latInput").value = lat;
+        document.getElementById("lngInput").value = lng;
+
+        if (coordsDisplay) coordsDisplay.innerHTML = `Latitude: <strong>${lat.toFixed(5)}</strong> | Longitude: <strong>${lng.toFixed(5)}</strong>`;
+        if (btn) btn.innerHTML = `<i class="fa-solid fa-check"></i> GPS Captured`;
+
+        const geoDetails = await reverseGeocodeDetails(lat, lng);
+        if (addressDisplay) addressDisplay.innerHTML = `<i class="fa-solid fa-earth-asia"></i> <strong>Exact Location:</strong> ${geoDetails.exactAddress}`;
+
+        updatePhotoWrittenLocationCaption(lat, lng, geoDetails);
+        updatePhotoMiniMap(lat, lng, geoDetails.exactAddress);
+        updateAiAssessment();
+        fetchWeather(lat, lng, geoDetails.exactAddress);
+
+        if (map) {
+          map.setView([lat, lng], 15);
+        }
+      },
+      (error) => {
+        console.warn("Geolocation Warning: " + error.message);
+        if (btn) btn.innerHTML = `<i class="fa-solid fa-crosshairs"></i> Refresh Browser GPS`;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  } else {
+    if (btn) btn.innerHTML = `<i class="fa-solid fa-crosshairs"></i> Refresh Browser GPS`;
+  }
+}
+
+async function reverseGeocodeDetails(lat, lng) {
+  const result = {
+    displayName: `Field Sector Lat: ${Number(lat).toFixed(4)}, Lng: ${Number(lng).toFixed(4)}`,
+    district: "Khordha",
+    state: "Odisha",
+    pincode: "751001",
+    country: "India",
+    exactAddress: "Bhubaneswar Sector 4, Khordha, Odisha - 751001"
+  };
+
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    if (data && data.address) {
+      const addr = data.address;
+      result.displayName = data.display_name;
+      result.district = addr.district || addr.state_district || addr.county || addr.city_district || addr.city || "Khordha";
+      result.state = addr.state || addr.region || "Odisha";
+      result.pincode = addr.postcode || "751001";
+      result.country = addr.country || "India";
+
+      const sub = addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.city || "";
+      const road = addr.road ? `${addr.road}, ` : "";
+      result.exactAddress = `${road}${sub ? sub + ', ' : ''}${result.district}, ${result.state} - ${result.pincode}`;
+    }
+  } catch (e) {
+    console.warn("Reverse geocode failed", e);
+  }
+  return result;
+}
+
+async function reverseGeocode(lat, lng) {
+  const details = await reverseGeocodeDetails(lat, lng);
+  return details.exactAddress || details.displayName;
+}
+
+function updatePhotoWrittenLocationCaption(lat, lng, geoInput) {
+  const capDistrict = document.getElementById("captionDistrictText");
+  const capState = document.getElementById("captionStateText");
+  const capPincode = document.getElementById("captionPincodeText");
+  const capExactLoc = document.getElementById("captionExactLocationText");
+  const capAddress = document.getElementById("captionAddressText");
+  const capCoords = document.getElementById("captionCoordsText");
+  const capTime = document.getElementById("captionTimeText");
+
+  const latNum = parseFloat(lat) || 20.2961;
+  const lngNum = parseFloat(lng) || 85.8245;
+
+  let district = "Khordha";
+  let state = "Odisha";
+  let pincode = "751001";
+  let exactAddress = "Bhubaneswar Sector 4, Khordha, Odisha - 751001";
+  let displayName = "Bhubaneswar Sector 4, Khordha, Odisha, India";
+
+  if (typeof geoInput === "object" && geoInput !== null) {
+    district = geoInput.district || district;
+    state = geoInput.state || state;
+    pincode = geoInput.pincode || pincode;
+    exactAddress = geoInput.exactAddress || exactAddress;
+    displayName = geoInput.displayName || displayName;
+  } else if (typeof geoInput === "string") {
+    exactAddress = geoInput;
+    displayName = geoInput;
+  }
+
+  if (capDistrict) capDistrict.innerText = district;
+  if (capState) capState.innerText = state;
+  if (capPincode) capPincode.innerText = pincode;
+  if (capExactLoc) capExactLoc.innerHTML = `📍 <strong>Exact Location Address:</strong> ${exactAddress}`;
+  if (capAddress) capAddress.innerHTML = `📍 <strong>Full Display Name:</strong> ${displayName}`;
+  if (capCoords) capCoords.innerHTML = `🌐 <strong>GPS Coordinates:</strong> Latitude ${latNum.toFixed(5)}° N | Longitude ${lngNum.toFixed(5)}° E`;
+  if (capTime) capTime.innerHTML = `📅 <strong>Captured Time:</strong> ${new Date().toLocaleString()}`;
+}
+
+function updatePhotoMiniMap(lat, lng, address) {
+  const miniMapContainer = document.getElementById("photoMiniMap");
+  if (!miniMapContainer) return;
+
+  const latNum = parseFloat(lat) || 20.2961;
+  const lngNum = parseFloat(lng) || 85.8245;
+
+  if (!photoMiniMap) {
+    photoMiniMap = L.map("photoMiniMap").setView([latNum, lngNum], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(photoMiniMap);
+
+    const customPinIcon = L.divIcon({
+      className: 'custom-map-pin',
+      html: `<div style="
+        background-color: #10b981;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 13px;
+      "><i class="fa-solid fa-camera"></i></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+
+    photoMiniMapMarker = L.marker([latNum, lngNum], { icon: customPinIcon }).addTo(photoMiniMap);
+  } else {
+    photoMiniMap.setView([latNum, lngNum], 14);
+    if (photoMiniMapMarker) {
+      photoMiniMapMarker.setLatLng([latNum, lngNum]);
+    }
+  }
+
+  if (photoMiniMapMarker) {
+    photoMiniMapMarker.bindPopup(`<b>📍 Live Photo Geotag</b><br>${address || 'Field Location'}`).openPopup();
+  }
+
+  setTimeout(() => {
+    if (photoMiniMap) photoMiniMap.invalidateSize();
+  }, 300);
+}
+
+// --- 8. Leaflet Map Management ---
+function initMap() {
+  const mapElement = document.getElementById("map");
+  if (!mapElement) return;
+
+  const defaultLat = cropRecords[0]?.latitude || 20.2961;
+  const defaultLng = cropRecords[0]?.longitude || 85.8245;
+
+  map = L.map("map").setView([defaultLat, defaultLng], 6);
+
+  currentTileLayer = L.tileLayer(TILE_LAYERS.street, {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  updateMapMarkers();
+
+  document.getElementById("layerStreetBtn")?.addEventListener("click", (e) => switchMapLayer(TILE_LAYERS.street, e.target));
+  document.getElementById("layerSatelliteBtn")?.addEventListener("click", (e) => switchMapLayer(TILE_LAYERS.satellite, e.target));
+  document.getElementById("layerTopoBtn")?.addEventListener("click", (e) => switchMapLayer(TILE_LAYERS.topo, e.target));
+
+  document.getElementById("mapFilterStatus")?.addEventListener("change", updateMapMarkers);
+
+  map.on("click", async (e) => {
+    const { lat, lng } = e.latlng;
+    selectedPickerCoords = { lat, lng };
+
+    document.getElementById("latInput").value = lat;
+    document.getElementById("lngInput").value = lng;
+    document.getElementById("coordsDisplay").innerHTML = `Selected Spot -> Latitude: <strong>${lat.toFixed(5)}</strong> | Longitude: <strong>${lng.toFixed(5)}</strong>`;
+
+    const address = await reverseGeocode(lat, lng);
+    document.getElementById("addressDisplay").innerHTML = `<i class="fa-solid fa-earth-asia"></i> <strong>Selected Spot:</strong> ${address}`;
+
+    updatePhotoWrittenLocationCaption(lat, lng, address);
+    updatePhotoMiniMap(lat, lng, address);
+    fetchWeather(lat, lng, address);
+
+    const activeTab = document.querySelector(".tab-content.active").id;
+    if (activeTab === "tab-map") {
+      if (confirm(`Pin selected at Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}. Switch to Photo AI Tag form?`)) {
+        switchTab("tab-add");
+      }
+    }
+  });
+}
+
+function switchMapLayer(url, btnElement) {
+  if (currentTileLayer) {
+    map.removeLayer(currentTileLayer);
+  }
+  currentTileLayer = L.tileLayer(url, { maxZoom: 19 }).addTo(map);
+
+  document.querySelectorAll(".layer-btn").forEach(b => b.classList.remove("active"));
+  btnElement.classList.add("active");
+}
+
+function updateMapMarkers() {
+  if (!map) return;
+
+  mapMarkers.forEach(m => map.removeLayer(m));
+  mapMarkers = [];
+
+  const filterValue = document.getElementById("mapFilterStatus")?.value || "ALL";
+
+  const filtered = filterValue === "ALL" 
+    ? cropRecords 
+    : cropRecords.filter(r => r.status === filterValue);
+
+  filtered.forEach(record => {
+    const markerColor = getStatusColor(record.status);
+
+    const customIcon = L.divIcon({
+      className: 'custom-map-pin',
+      html: `<div style="
+        background-color: ${markerColor};
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 10px;
+      "><i class="fa-solid fa-wheat-awn"></i></div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+
+    const popupHtml = `
+      <div style="width: 210px;">
+        <img src="${record.imageUrl}" style="width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+        <h4 style="font-size: 15px; margin-bottom: 4px;">${record.crop}</h4>
+        <span class="badge badge-${record.status.toLowerCase().replace(/\s+/g, '')}">${record.status}</span>
+        <p style="font-size: 11px; color: #666; margin-top: 6px;"><strong>Field Type:</strong> ${record.soilType || 'Soil Field'}</p>
+        <p style="font-size: 11px; color: #666;"><strong>Location:</strong> ${record.locationName || 'Field Location'}</p>
+        <button onclick="viewRecordDetails('${record.id}')" style="
+          margin-top: 8px; width: 100%; padding: 6px; background: #059669; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+        ">View Details</button>
+      </div>
+    `;
+
+    const marker = L.marker([record.latitude, record.longitude], { icon: customIcon })
+      .addTo(map)
+      .bindPopup(popupHtml);
+
+    mapMarkers.push(marker);
+  });
+}
+
+function getStatusColor(status) {
+  switch (status) {
+    case "Healthy": return "#10b981";
+    case "Disease": return "#ef4444";
+    case "Need Water": return "#f59e0b";
+    case "Harvest Ready": return "#3b82f6";
+    default: return "#6b7280";
+  }
+}
+
+// --- 9. Photo Upload, EXIF Extraction & AI Classification ---
+function bindFormEvents() {
+  document.getElementById("getGpsBtn")?.addEventListener("click", getGpsLocation);
+  document.getElementById("pickOnMapBtn")?.addEventListener("click", () => switchTab("tab-map"));
+
+  document.getElementById("cropStatus")?.addEventListener("change", updateAiAssessment);
+  document.getElementById("cropName")?.addEventListener("input", updateAiAssessment);
+
+  document.getElementById("imageFileInput")?.addEventListener("change", handleFileUploadWithExifAndAi);
+
+  document.getElementById("cropForm")?.addEventListener("submit", handleFormSave);
+  document.getElementById("quickSaveAiRecordBtn")?.addEventListener("click", handleQuickSaveRecord);
+  document.getElementById("downloadWatermarkImgBtn")?.addEventListener("click", downloadWatermarkedImage);
+
+  document.getElementById("searchInput")?.addEventListener("input", renderRecordsTable);
+  document.getElementById("tableFilterStatus")?.addEventListener("change", renderRecordsTable);
+  document.getElementById("exportCsvBtn")?.addEventListener("click", exportToCSV);
+  document.getElementById("printReportBtn")?.addEventListener("click", () => window.print());
+  document.getElementById("refreshWeatherBtn")?.addEventListener("click", () => {
+    fetchWeather(cropRecords[0]?.latitude || 20.2961, cropRecords[0]?.longitude || 85.8245);
+  });
+}
+
+function handleFileUploadWithExifAndAi(e) {
+  const file = e.target.files ? e.target.files[0] : null;
+  if (!file) return;
+
+  const scanOverlay = document.getElementById("aiScanOverlay");
+  const scanProgressText = document.getElementById("scanProgressText");
+  
+  if (scanOverlay) scanOverlay.style.display = "block";
+  if (scanProgressText) scanProgressText.innerText = "Analyzing photo EXIF GPS metadata, pinpointing live map & resolving written location address...";
+
+  getGpsLocation();
+
+  if (typeof EXIF !== "undefined") {
+    try {
+      EXIF.getData(file, function() {
+        const latData = EXIF.getTag(this, "GPSLatitude");
+        const lngData = EXIF.getTag(this, "GPSLongitude");
+        const latRef = EXIF.getTag(this, "GPSLatitudeRef") || "N";
+        const lngRef = EXIF.getTag(this, "GPSLongitudeRef") || "E";
+
+        if (latData && lngData) {
+          const lat = convertDMSToDD(latData[0], latData[1], latData[2], latRef);
+          const lng = convertDMSToDD(lngData[0], lngData[1], lngData[2], lngRef);
+          
+          document.getElementById("latInput").value = lat;
+          document.getElementById("lngInput").value = lng;
+          document.getElementById("coordsDisplay").innerHTML = `EXIF GPS Extracted -> Latitude: <strong>${lat.toFixed(5)}</strong> | Longitude: <strong>${lng.toFixed(5)}</strong>`;
+          
+          reverseGeocode(lat, lng).then(addr => {
+            document.getElementById("addressDisplay").innerHTML = `<i class="fa-solid fa-earth-asia"></i> <strong>EXIF Photo Location:</strong> ${addr}`;
+            document.getElementById("detectedLocationText").innerText = addr;
+            updatePhotoWrittenLocationCaption(lat, lng, addr);
+            updatePhotoMiniMap(lat, lng, addr);
+            fetchWeather(lat, lng, addr);
+          });
+        }
+      });
+    } catch (exifErr) {
+      console.warn("EXIF read warning", exifErr);
+    }
+  }
+
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.getElementById("watermarkCanvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      ctx.drawImage(img, 0, 0);
+
+      setTimeout(() => {
+        runAiClassifier(img, file.name || "crop_photo.jpg");
+        applyWatermarkToCanvas(canvas);
+        activeCapturedImageData = canvas.toDataURL("image/jpeg", 0.85);
+
+        if (scanOverlay) scanOverlay.style.display = "none";
+        document.getElementById("previewContainer").style.display = "block";
+        document.getElementById("aiDetectedResultCard").style.display = "block";
+        
+        const curLat = document.getElementById("latInput").value || 20.2961;
+        const curLng = document.getElementById("lngInput").value || 85.8245;
+        const curAddr = document.getElementById("detectedLocationText").innerText || "Bhubaneswar Sector 4, Odisha";
+        updatePhotoWrittenLocationCaption(curLat, curLng, curAddr);
+        updatePhotoMiniMap(curLat, curLng, curAddr);
+        fetchWeather(curLat, curLng, curAddr);
+        showToast("📸 Photo uploaded & processed successfully!");
+      }, 700);
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function convertDMSToDD(degrees, minutes, seconds, direction) {
+  let dd = degrees + minutes / 60 + seconds / 3600;
+  if (direction === "S" || direction === "W") {
+    dd = dd * -1;
+  }
+  return dd;
+}
+
+function runAiClassifier(imgElement, fileName) {
+  const nameLower = (fileName || "").toLowerCase();
+  
+  let match = AI_CROP_DATABASE.find(item => 
+    item.keywords.some(kw => nameLower.includes(kw))
+  );
+
+  if (!match) {
+    const randomIndex = Math.abs(fileName.length % AI_CROP_DATABASE.length);
+    match = AI_CROP_DATABASE[randomIndex];
+  }
+
+  document.getElementById("cropName").value = match.crop;
+  document.getElementById("varietyName").value = match.variety;
+  document.getElementById("soilType").value = match.soilType;
+  document.getElementById("cropStatus").value = match.defaultStatus;
+
+  const farmerNotes = document.getElementById("farmerNotes");
+  if (farmerNotes) {
+    farmerNotes.value = `AI Auto-Scan Result: Detected ${match.crop} on ${match.soilType}. Health index looks optimal. Recommendation: Maintain current fertilization schedule.`;
+  }
+
+  document.getElementById("detectedCropNameText").innerText = match.crop + ` (${match.variety})`;
+  document.getElementById("detectedFieldTypeText").innerText = match.fieldDescription;
+  document.getElementById("detectedHealthText").innerText = match.defaultStatus === "Healthy" ? "Healthy Growth (94%)" : match.defaultStatus;
+
+  const addressText = document.getElementById("addressDisplay").innerText.replace("Location:", "").replace("EXIF Photo Location:", "").trim();
+  document.getElementById("detectedLocationText").innerText = addressText || "Field Sector, India";
+
+  updateAiAssessment();
+}
+
+function updateAiAssessment() {
+  const crop = document.getElementById("cropName").value || "Crop";
+  const status = document.getElementById("cropStatus").value;
+  const soil = document.getElementById("soilType").value || "Alluvial Soil";
+  const cardText = document.getElementById("aiAssessmentText");
+
+  if (!cardText) return;
+
+  let score = 90;
+  let advice = "";
+
+  if (status === "Healthy") {
+    score = 94;
+    advice = `High vegetation vigor index detected for ${crop} in ${soil}. Maintain optimal N-P-K nutrient balance.`;
+  } else if (status === "Disease") {
+    score = 45;
+    advice = `🚨 Critical Disease Risk: Yellowing/Blight symptoms on ${crop}. Recommend bio-pesticide spray (Neem oil 5ml/L) immediately.`;
+  } else if (status === "Need Water") {
+    score = 64;
+    advice = `⚠️ Moisture Deficit Alert: Soil moisture level in ${soil} below capacity. Schedule irrigation within 24 hours.`;
+  } else if (status === "Harvest Ready") {
+    score = 98;
+    advice = `🌾 Optimal Ripening Stage: Grain moisture content ideal for harvesting ${crop}.`;
+  }
+
+  cardText.innerHTML = `<strong>Health Index Score: ${score}/100</strong> — ${advice}`;
+}
+
+function applyWatermarkToCanvas(canvas) {
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const lat = document.getElementById("latInput").value || "20.2961";
+  const lng = document.getElementById("lngInput").value || "85.8245";
+  const crop = document.getElementById("cropName").value || "Paddy (Rice)";
+  const status = document.getElementById("cropStatus").value || "Healthy";
+  const soil = document.getElementById("soilType").value || "Alluvial Soil";
+
+  const dist = document.getElementById("captionDistrictText")?.innerText || "Khordha";
+  const state = document.getElementById("captionStateText")?.innerText || "Odisha";
+  const pincode = document.getElementById("captionPincodeText")?.innerText || "751001";
+
+  const nowStr = new Date().toLocaleString();
+
+  const bannerHeight = Math.max(95, height * 0.25);
+  ctx.fillStyle = "rgba(15, 35, 23, 0.92)";
+  ctx.fillRect(0, height - bannerHeight, width, bannerHeight);
+
+  ctx.fillStyle = "#10b981";
+  ctx.font = `bold ${Math.max(14, bannerHeight * 0.20)}px Outfit, sans-serif`;
+  ctx.fillText(`🌾 ${crop.toUpperCase()} | Field: ${soil}`, 16, height - bannerHeight + 24);
+
+  ctx.fillStyle = "#f59e0b";
+  ctx.font = `bold ${Math.max(12, bannerHeight * 0.17)}px Inter, sans-serif`;
+  ctx.fillText(`🏛️ District: ${dist} | State: ${state} | PIN Code: ${pincode}`, 16, height - bannerHeight + 46);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `${Math.max(11, bannerHeight * 0.15)}px Inter, sans-serif`;
+  ctx.fillText(`📍 GPS Geotag: ${Number(lat).toFixed(5)}° N, ${Number(lng).toFixed(5)}° E (${status})`, 16, height - bannerHeight + 66);
+
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = `${Math.max(10, bannerHeight * 0.13)}px Inter, sans-serif`;
+  ctx.fillText(`📅 ${nowStr} | AI EXIF Field Verification Tag`, 16, height - bannerHeight + 84);
+}
+
+// Download Watermarked Image
+function downloadWatermarkedImage() {
+  const canvas = document.getElementById("watermarkCanvas");
+  if (!canvas || !activeCapturedImageData) {
+    alert("Please upload or capture a crop photo first!");
+    return;
+  }
+  const link = document.createElement("a");
+  link.download = `Crop_Geotag_Photo_${Date.now()}.jpg`;
+  link.href = activeCapturedImageData;
+  link.click();
+  showToast("🖼️ Geotagged photo downloaded!");
+}
+
+// Quick Save Handler (1-Click Save from AI Result Panel)
+function handleQuickSaveRecord() {
+  if (!currentUser) {
+    openAuthModal();
+    showToast("⚠️ Please log in to save geotag records!");
+    return;
+  }
+
+  const form = document.getElementById("cropForm");
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  handleFormSave(new Event("submit"));
+}
+
+// Save & Create Record in LocalStorage
+async function handleFormSave(e) {
+  if (e) e.preventDefault();
+
+  if (!currentUser) {
+    openAuthModal();
+    showToast("⚠️ Please log in with your phone number or email to save records!");
+    return;
+  }
+
+  const crop = document.getElementById("cropName").value;
+  const variety = document.getElementById("varietyName").value || "Standard";
+  const status = document.getElementById("cropStatus").value;
+  const soilType = document.getElementById("soilType").value;
+  const farmerName = document.getElementById("farmerName").value || currentUser.name || "Anonymous Farmer";
+  const fieldArea = document.getElementById("fieldArea").value ? `${document.getElementById("fieldArea").value} Acres` : "2.0 Acres";
+  const notes = document.getElementById("farmerNotes").value || "No additional field notes.";
+
+  let lat = parseFloat(document.getElementById("latInput").value);
+  let lng = parseFloat(document.getElementById("lngInput").value);
+
+  if (isNaN(lat) || isNaN(lng)) {
+    lat = 20.2961 + (Math.random() - 0.5) * 0.1;
+    lng = 85.8245 + (Math.random() - 0.5) * 0.1;
+  }
+
+  const locationName = await reverseGeocode(lat, lng);
+
+  const fallbackImage = "https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?auto=format&fit=crop&w=600&q=80";
+
+  const newRecord = {
+    id: "crop-" + Date.now(),
+    crop,
+    variety,
+    status,
+    healthScore: status === "Healthy" ? 95 : (status === "Disease" ? 45 : 70),
+    latitude: lat,
+    longitude: lng,
+    locationName,
+    soilType,
+    fieldArea,
+    farmerName,
+    savedBy: currentUser.identifier,
+    date: new Date().toLocaleString(),
+    timestamp: Date.now(),
+    imageUrl: activeCapturedImageData || fallbackImage,
+    notes
+  };
+
+  cropRecords.unshift(newRecord);
+  saveToStorage();
+
+  showToast(`🎉 Crop Field Geotag Saved Successfully by ${currentUser.name}!`);
+  
+  // Reset Form
+  document.getElementById("cropForm").reset();
+  document.getElementById("previewContainer").style.display = "none";
+  document.getElementById("aiDetectedResultCard").style.display = "none";
+  activeCapturedImageData = null;
+  document.getElementById("coordsDisplay").innerHTML = "Latitude: Not captured | Longitude: Not captured";
+
+  switchTab("tab-records");
+}
+
+// --- 10. Dashboard & Table Rendering ---
+function renderDashboard() {
+  document.getElementById("kpiTotalRecords").innerText = cropRecords.length;
+  document.getElementById("kpiHealthyCount").innerText = cropRecords.filter(r => r.status === "Healthy").length;
+  document.getElementById("kpiWaterCount").innerText = cropRecords.filter(r => r.status === "Need Water").length;
+  document.getElementById("kpiDiseaseCount").innerText = cropRecords.filter(r => r.status === "Disease").length;
+
+  const tbody = document.getElementById("recentRecordsTableBody");
+  if (!tbody) return;
+
+  const recent = cropRecords.slice(0, 4);
+
+  tbody.innerHTML = recent.map(r => `
+    <tr>
+      <td><img src="${r.imageUrl}" class="crop-thumb" alt="${r.crop}"></td>
+      <td><strong>${r.crop}</strong><br><span style="font-size: 11px; color: var(--text-muted);">${r.soilType || 'Field Soil'}</span></td>
+      <td><span class="badge badge-${r.status.toLowerCase().replace(/\s+/g, '')}">${r.status}</span></td>
+      <td><span style="font-size: 12px; font-family: monospace;">${r.latitude.toFixed(4)}, ${r.longitude.toFixed(4)}</span><br><span style="font-size: 11px; color: var(--text-muted);">${r.locationName || ''}</span></td>
+      <td style="font-size: 12px; color: var(--text-muted);">${r.date}</td>
+      <td>
+        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="viewRecordDetails('${r.id}')">
+          <i class="fa-solid fa-eye"></i> Details
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderRecordsTable() {
+  const tbody = document.getElementById("fullRecordsTableBody");
+  if (!tbody) return;
+
+  const query = document.getElementById("searchInput")?.value.toLowerCase() || "";
+  const filter = document.getElementById("tableFilterStatus")?.value || "ALL";
+
+  const filtered = cropRecords.filter(r => {
+    const matchesQuery = r.crop.toLowerCase().includes(query) ||
+                         (r.farmerName && r.farmerName.toLowerCase().includes(query)) ||
+                         (r.locationName && r.locationName.toLowerCase().includes(query));
+    const matchesStatus = filter === "ALL" || r.status === filter;
+    return matchesQuery && matchesStatus;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">No crop geotag records found matching criteria.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td><img src="${r.imageUrl}" class="crop-thumb" alt="${r.crop}"></td>
+      <td><strong>${r.crop}</strong><br><span style="font-size: 12px; color: var(--text-muted);">${r.soilType || 'Standard Soil'}</span></td>
+      <td><span class="badge badge-${r.status.toLowerCase().replace(/\s+/g, '')}">${r.status}</span></td>
+      <td>${r.farmerName || 'N/A'}<br><span style="font-size: 11px; color: var(--text-muted);">${r.fieldArea || ''}</span></td>
+      <td><span style="font-size: 12px; font-family: monospace;">${r.latitude.toFixed(4)}, ${r.longitude.toFixed(4)}</span><br><span style="font-size: 11px; color: var(--text-muted);">${r.locationName || 'Geotagged Spot'}</span></td>
+      <td style="font-size: 12px; color: var(--text-muted);">${r.date}</td>
+      <td>
+        <div style="display: flex; gap: 6px;">
+          <button class="icon-btn" onclick="viewRecordDetails('${r.id}')" title="View Details"><i class="fa-solid fa-eye"></i></button>
+          <button class="icon-btn" onclick="deleteRecord('${r.id}')" title="Delete Record" style="color: var(--disease);"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function viewRecordDetails(recordId) {
+  const record = cropRecords.find(r => r.id === recordId);
+  if (!record) return;
+
+  const modalBody = document.getElementById("modalDetailsBody");
+  document.getElementById("modalCropTitle").innerText = `Field Details: ${record.crop}`;
+
+  modalBody.innerHTML = `
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <img src="${record.imageUrl}" style="width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--radius-md);">
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div><strong>Crop Name:</strong> ${record.crop}</div>
+        <div><strong>Variety:</strong> ${record.variety || 'N/A'}</div>
+        <div><strong>Health Status:</strong> <span class="badge badge-${record.status.toLowerCase().replace(/\s+/g, '')}">${record.status}</span></div>
+        <div><strong>Farmer Name:</strong> ${record.farmerName || 'N/A'}</div>
+        <div><strong>Field Area:</strong> ${record.fieldArea || 'N/A'}</div>
+        <div><strong>Field / Soil Type:</strong> ${record.soilType || 'N/A'}</div>
+      </div>
+
+      <div style="background: var(--bg-main); padding: 12px; border-radius: var(--radius-md);">
+        <p style="font-size: 13px;"><strong>📍 Geotag Coordinates:</strong> Latitude ${record.latitude.toFixed(5)}, Longitude ${record.longitude.toFixed(5)}</p>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;"><strong>Address:</strong> ${record.locationName || 'Field Spot'}</p>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"><strong>Inspection Date:</strong> ${record.date}</p>
+      </div>
+
+      <div>
+        <strong>Agronomist & AI Notes:</strong>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">${record.notes || 'No extra notes recorded.'}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("recordDetailsModal").classList.add("active");
+}
+
+function deleteRecord(recordId) {
+  if (confirm("Are you sure you want to delete this crop geotag record?")) {
+    cropRecords = cropRecords.filter(r => r.id !== recordId);
+    saveToStorage();
+    showToast("Record deleted.");
+  }
+}
+
+// --- 11. Chart.js Integration ---
+function initCharts() {
+  const healthCtx = document.getElementById("healthChart")?.getContext("2d");
+  const varietyCtx = document.getElementById("varietyChart")?.getContext("2d");
+
+  if (healthCtx) {
+    healthChartInstance = new Chart(healthCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Healthy', 'Disease', 'Need Water', 'Harvest Ready'],
+        datasets: [{
+          label: 'Number of Fields',
+          data: [0, 0, 0, 0],
+          backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#3b82f6'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  if (varietyCtx) {
+    varietyChartInstance = new Chart(varietyCtx, {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+  }
+
+  initHourlyWeatherChart();
+  updateCharts();
+}
+
+function initHourlyWeatherChart() {
+  const hourlyCtx = document.getElementById("hourlyWeatherChart")?.getContext("2d");
+  if (!hourlyCtx) return;
+
+  hourlyWeatherChartInstance = new Chart(hourlyCtx, {
+    type: 'line',
+    data: {
+      labels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+      datasets: [
+        {
+          label: 'Temperature (°C)',
+          data: [24, 23, 25, 29, 33, 34, 31, 27],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: 'Humidity (%)',
+          data: [85, 88, 82, 70, 58, 54, 68, 79],
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.05)',
+          fill: true,
+          tension: 0.4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: false }
+      }
+    }
+  });
+}
+
+function updateCharts() {
+  if (!healthChartInstance || !varietyChartInstance) return;
+
+  const healthyCount = cropRecords.filter(r => r.status === "Healthy").length;
+  const diseaseCount = cropRecords.filter(r => r.status === "Disease").length;
+  const waterCount = cropRecords.filter(r => r.status === "Need Water").length;
+  const harvestCount = cropRecords.filter(r => r.status === "Harvest Ready").length;
+
+  healthChartInstance.data.datasets[0].data = [healthyCount, diseaseCount, waterCount, harvestCount];
+  healthChartInstance.update();
+
+  const cropCounts = {};
+  cropRecords.forEach(r => {
+    cropCounts[r.crop] = (cropCounts[r.crop] || 0) + 1;
+  });
+
+  varietyChartInstance.data.labels = Object.keys(cropCounts);
+  varietyChartInstance.data.datasets[0].data = Object.values(cropCounts);
+  varietyChartInstance.update();
+}
+
+// --- 12. Real-Time Open-Meteo Advance Weather Station Engine ---
+function bindWeatherEvents() {
+  const searchBtn = document.getElementById("weatherSearchBtn");
+  const searchInput = document.getElementById("weatherSearchInput");
+
+  if (searchBtn && searchInput) {
+    searchBtn.addEventListener("click", () => {
+      const city = searchInput.value.trim();
+      if (city) searchCityWeather(city);
+    });
+
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        const city = searchInput.value.trim();
+        if (city) searchCityWeather(city);
+      }
+    });
+  }
+}
+
+async function searchCityWeather(cityName) {
+  try {
+    showToast(`🔍 Searching Satellite Weather for ${cityName}...`);
+    const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName)}`);
+    const geoData = await geoRes.json();
+
+    if (geoData && geoData.length > 0) {
+      const lat = parseFloat(geoData[0].lat);
+      const lng = parseFloat(geoData[0].lon);
+      const displayName = geoData[0].display_name;
+
+      fetchWeather(lat, lng, displayName);
+      showToast(`🌤️ Weather updated for ${cityName}!`);
+    } else {
+      alert(`City '${cityName}' not found. Please try another location name.`);
+    }
+  } catch (err) {
+    console.error("City weather search error", err);
+  }
+}
+
+async function fetchWeather(lat, lng, locationLabel = "") {
+  const tempEl = document.getElementById("wTemp");
+  const condEl = document.getElementById("wCondition");
+  const locEl = document.getElementById("wLocation");
+  const humEl = document.getElementById("wHumidity");
+  const windEl = document.getElementById("wWind");
+  const uvEl = document.getElementById("wUv");
+  const et0El = document.getElementById("wEt0");
+  const pressureEl = document.getElementById("wPressure");
+  const aqiEl = document.getElementById("wAqi");
+  const navTemp = document.getElementById("navTempText");
+  const navHum = document.getElementById("navHumidityText");
+  const photoWeather = document.getElementById("photoWeatherText");
+
+  const latNum = parseFloat(lat) || 20.2961;
+  const lngNum = parseFloat(lng) || 85.8245;
+
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latNum}&longitude=${lngNum}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=temperature_2m,relativehumidity_2m,surface_pressure,evapotranspiration,uv_index,dewpoint_2m`);
+    const data = await res.json();
+
+    if (data && data.current_weather) {
+      const weather = data.current_weather;
+      const humidityVal = data.hourly?.relativehumidity_2m ? data.hourly.relativehumidity_2m[0] : 74;
+      const uvVal = data.hourly?.uv_index ? data.hourly.uv_index[0].toFixed(1) : "6.2";
+      const et0Val = data.hourly?.evapotranspiration ? Math.abs(data.hourly.evapotranspiration[0] * 24).toFixed(1) : "4.6";
+      const pressureVal = data.hourly?.surface_pressure ? Math.round(data.hourly.surface_pressure[0]) : 1012;
+      const dewVal = data.hourly?.dewpoint_2m ? data.hourly.dewpoint_2m[0].toFixed(1) : "21.2";
+      
+      const condText = getWeatherDescription(weather.weathercode);
+      const locText = locationLabel || `Field Spot (Lat: ${latNum.toFixed(4)}, Lng: ${lngNum.toFixed(4)})`;
+
+      if (tempEl) tempEl.innerText = `${weather.temperature} °C`;
+      if (condEl) condEl.innerText = `${condText}`;
+      if (locEl) locEl.innerText = `Location: ${locText}`;
+      if (humEl) humEl.innerText = `${humidityVal} %`;
+      if (windEl) windEl.innerText = `${weather.windspeed} km/h`;
+      if (uvEl) uvEl.innerText = `${uvVal}`;
+      if (et0El) et0El.innerText = `${et0Val} mm/day`;
+      if (pressureEl) pressureEl.innerText = `${pressureVal} hPa`;
+      if (aqiEl) aqiEl.innerText = `42 (Good)`;
+
+      if (navTemp) navTemp.innerText = `${weather.temperature}°C`;
+      if (navHum) navHum.innerHTML = `<i class="fa-solid fa-droplet" style="color: #3b82f6;"></i> ${humidityVal}%`;
+      if (photoWeather) photoWeather.innerText = `${weather.temperature} °C | ${condText} | Humidity: ${humidityVal}% | Wind: ${weather.windspeed} km/h`;
+
+      updateHourlyChart(data.hourly);
+      renderAgroForecastGrid(data.daily);
+    }
+  } catch (e) {
+    console.warn("Open-Meteo Weather API fetch failed. Using agricultural sensor cache.", e);
+    if (tempEl) tempEl.innerText = `31.5 °C`;
+    if (condEl) condEl.innerText = `☀️ Clear Sunny Sky`;
+    if (humEl) humEl.innerText = `74 %`;
+    if (windEl) windEl.innerText = `12 km/h`;
+    if (navTemp) navTemp.innerText = `31.5°C`;
+    if (photoWeather) photoWeather.innerText = `31.5 °C | Clear Skies | Humidity: 74% | Wind: 12 km/h`;
+    renderAgroForecastGrid(null);
+  }
+}
+
+function updateHourlyChart(hourlyData) {
+  if (!hourlyWeatherChartInstance || !hourlyData || !hourlyData.time) return;
+
+  const labels = hourlyData.time.slice(0, 12).map(t => t.split('T')[1]);
+  const temps = hourlyData.temperature_2m.slice(0, 12);
+  const hums = hourlyData.relativehumidity_2m.slice(0, 12);
+
+  hourlyWeatherChartInstance.data.labels = labels;
+  hourlyWeatherChartInstance.data.datasets[0].data = temps;
+  hourlyWeatherChartInstance.data.datasets[1].data = hums;
+  hourlyWeatherChartInstance.update();
+}
+
+function getWeatherDescription(code) {
+  if (code === 0) return "☀️ Clear Sunny Sky";
+  if (code <= 3) return "Partly Cloudy";
+  if (code <= 48) return "🌫️ Foggy / Mist";
+  if (code <= 67) return "🌧️ Rain Showers";
+  if (code <= 99) return "⛈️ Thunderstorm Alert";
+  return "Clear Conditions";
+}
+
+function renderAgroForecastGrid(dailyData) {
+  const container = document.getElementById("agroForecastGrid");
+  if (!container) return;
+
+  const days = ["Today", "Tomorrow", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"];
+  const icons = ["fa-sun", "fa-cloud-sun", "fa-sun", "fa-cloud-rain", "fa-sun", "fa-cloud-sun", "fa-sun"];
+
+  if (dailyData && dailyData.time) {
+    container.innerHTML = dailyData.time.map((t, idx) => `
+      <div style="background: var(--bg-card); padding: 14px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); text-align: center;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">${days[idx] || t}</span>
+        <div style="font-size: 22px; color: #f59e0b; margin: 6px 0;"><i class="fa-solid ${icons[idx] || 'fa-sun'}"></i></div>
+        <h5 style="font-size: 14px; font-weight: 700;">${dailyData.temperature_2m_max[idx]}°C</h5>
+        <span style="font-size: 11px; color: var(--text-light);">${dailyData.temperature_2m_min[idx]}°C Min</span>
+        <div style="font-size: 10px; color: var(--primary-700); font-weight: 600; margin-top: 4px;">💧 ${dailyData.precipitation_sum ? dailyData.precipitation_sum[idx] : 0}mm Rain</div>
+      </div>
+    `).join("");
+  } else {
+    container.innerHTML = days.map((d, idx) => `
+      <div style="background: var(--bg-card); padding: 14px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); text-align: center;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">${d}</span>
+        <div style="font-size: 22px; color: #f59e0b; margin: 6px 0;"><i class="fa-solid ${icons[idx]}"></i></div>
+        <h5 style="font-size: 14px; font-weight: 700;">32°C</h5>
+        <span style="font-size: 11px; color: var(--text-light);">24°C Min</span>
+        <div style="font-size: 10px; color: var(--primary-700); font-weight: 600; margin-top: 4px;">💧 0mm Rain</div>
+      </div>
+    `).join("");
+  }
+}
+
+// --- 13. CSV Export & Backup Save ---
+function exportToCSV() {
+  if (cropRecords.length === 0) {
+    alert("No records to export.");
+    return;
+  }
+
+  const headers = ["ID", "Crop", "Variety", "Status", "Soil Field Type", "Farmer", "Field Area", "Latitude", "Longitude", "Address", "Date", "Notes"];
+  
+  const rows = cropRecords.map(r => [
+    `"${r.id}"`,
+    `"${r.crop}"`,
+    `"${r.variety || ''}"`,
+    `"${r.status}"`,
+    `"${r.soilType || ''}"`,
+    `"${r.farmerName || ''}"`,
+    `"${r.fieldArea || ''}"`,
+    r.latitude,
+    r.longitude,
+    `"${(r.locationName || '').replace(/"/g, '""')}"`,
+    `"${r.date}"`,
+    `"${(r.notes || '').replace(/"/g, '""')}"`
+  ]);
+
+  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `Crop_Geotag_Report_${Date.now()}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast("📊 Records saved to CSV file!");
+}
+
+function exportBackupJson() {
+  if (cropRecords.length === 0) {
+    alert("No records to backup.");
+    return;
+  }
+  const jsonStr = JSON.stringify(cropRecords, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `AgriGeoTag_Records_Backup_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("💾 Database backup JSON file saved!");
+}

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "att-1785404969814",
+    "officerId": "u-1",
+    "officerName": "Rajesh Sharma (Admin)",
+    "checkInTime": "3:19:29 PM",
+    "latitude": 20.4771,
+    "longitude": 85.8265,
+    "locationAddress": "Dashboard Check-In Lat: 20.4771, Lng: 85.8265",
+    "status": "2026-07-30"
+  },
+  {
+    "id": "att-1785404406443",
+    "officerId": "u-1",
+    "officerName": "Rajesh Sharma (Admin)",
+    "checkInTime": "3:10:06 PM",
+    "latitude": 20.4771,
+    "longitude": 85.8265,
+    "locationAddress": "Lat: 20.4771, Lng: 85.8265",
+    "status": "2026-07-30"
+  },
+  {
+    "id": "att-1785404401671",
+    "officerId": "u-1",
+    "officerName": "Rajesh Sharma (Admin)",
+    "checkInTime": "3:10:01 PM",
+    "latitude": 20.4771,
+    "longitude": 85.8265,
+    "locationAddress": "Lat: 20.4771, Lng: 85.8265",
+    "status": "2026-07-30"
+  },
+  {
+    "id": "att-1785402194592",
+    "officerId": "u-1",
+    "officerName": "Rajesh Sharma (Admin)",
+    "checkInTime": "2:33:14 PM",
+    "latitude": 20.4771,
+    "longitude": 85.8265,
+    "locationAddress": "Dashboard Check-In Lat: 20.4771, Lng: 85.8265",
+    "status": "2026-07-30"
+  },
+  {
+    "id": "att-1785402191204",
+    "officerId": "u-1",
+    "officerName": "Rajesh Sharma (Admin)",
+    "checkInTime": "2:33:11 PM",
+    "latitude": 20.4771,
+    "longitude": 85.8265,
+    "locationAddress": "Dashboard Check-In Lat: 20.4771, Lng: 85.8265",
+    "status": "2026-07-30"
+  },
+  {
+    "id": "att-1",
+    "officerId": "u-2",
+    "officerName": "Vikram Singh",
+    "checkInTime": "09:00 AM",
+    "checkOutTime": "05:30 PM",
+    "latitude": 20.2961,
+    "longitude": 85.8245,
+    "locationAddress": "Bhubaneswar Field Station",
+    "status": "Present",
+    "date": "2026-07-30"
+  }
+]

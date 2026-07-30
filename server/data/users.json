@@ -1,0 +1,35 @@
+[
+  {
+    "id": "u-1",
+    "name": "Rajesh Sharma (Admin)",
+    "email": "admin@agri.com",
+    "password": "admin123",
+    "role": "Admin",
+    "phone": "+91 9876543210",
+    "assignedZone": "All India Zone",
+    "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    "createdAt": "2026-07-30T08:35:47.844Z"
+  },
+  {
+    "id": "u-2",
+    "name": "Vikram Singh (Officer)",
+    "email": "officer@agri.com",
+    "password": "officer123",
+    "role": "Field Officer",
+    "phone": "+91 9812345678",
+    "assignedZone": "Northern Sector 1",
+    "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
+    "createdAt": "2026-07-30T08:35:47.846Z"
+  },
+  {
+    "id": "u-3",
+    "name": "Gurpreet Singh (Farmer)",
+    "email": "farmer@agri.com",
+    "password": "farmer123",
+    "role": "Farmer",
+    "phone": "+91 9898989898",
+    "assignedZone": "Punjab Belt",
+    "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150",
+    "createdAt": "2026-07-30T08:35:47.846Z"
+  }
+]

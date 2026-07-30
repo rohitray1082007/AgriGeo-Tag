@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geo-Tagged Crop Monitoring & Analytics System</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">
+          <i class="fa-solid fa-wheat-awn"></i>
+        </div>
+        <div class="brand-title">
+          <h2>AgriGeo Tag</h2>
+          <span data-i18n="sub_brand">Odia & Hindi Multi-Lang v13.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" data-tab="tab-dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+        <a class="nav-item" data-tab="tab-add">
+          <i class="fa-solid fa-camera-retro"></i>
+          <span data-i18n="nav_photo_scan">Photo AI Tag & Scan</span>
+        </a>
+        <a class="nav-item" data-tab="tab-map">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span data-i18n="nav_field_map">Field Map</span>
+        </a>
+        <a class="nav-item" data-tab="tab-records">
+          <i class="fa-solid fa-table-list"></i>
+          <span data-i18n="nav_records">Records & History</span>
+        </a>
+        <a class="nav-item" data-tab="tab-insights">
+          <i class="fa-solid fa-cloud-sun-rain"></i>
+          <span data-i18n="nav_weather">Advance Weather Station</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status-card">
+          <div class="status-dot"></div>
+          <div class="status-info">
+            <p id="sidebarUserStatus">Logged In: Guest</p>
+            <span id="sidebarUserSubtext" data-i18n="sidebar_subtext">Multi-Language Sync Active</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-wrapper">
+      
+      <!-- Top Navbar Header -->
+      <header class="top-header">
+        <div class="page-title">
+          <h1 id="headerTitle" data-i18n="main_header_title">Geo-Tagged Crop Monitoring System</h1>
+          <p id="headerSubtitle" data-i18n="main_header_subtitle">Live Location Map + Written Full Address + Multi-Language Support (English, Hindi, Odia)</p>
+        </div>
+
+        <div class="header-actions">
+          
+          <!-- Language Selector Dropdown (English / Hindi / Odia) -->
+          <div class="lang-selector-box" title="Select Application Language">
+            <i class="fa-solid fa-language" style="color: var(--primary-600); font-size: 18px;"></i>
+            <select id="languageSelect" class="lang-select-dropdown">
+              <option value="en">🌐 English</option>
+              <option value="hi">🌐 हिंदी (Hindi)</option>
+              <option value="or">🌐 ଓଡ଼ିଆ (Odia)</option>
+            </select>
+          </div>
+
+          <!-- Live Weather Pill Widget in Navbar -->
+          <div class="weather-navbar-pill" id="topNavWeatherWidget" title="Live Field Weather Station">
+            <i class="fa-solid fa-sun" style="color: #f59e0b;"></i>
+            <span id="navTempText" style="font-weight: 700;">31.5°C</span>
+            <span style="opacity: 0.6;">|</span>
+            <span id="navHumidityText" style="font-size: 12px;"><i class="fa-solid fa-droplet" style="color: #3b82f6;"></i> 74%</span>
+          </div>
+
+          <!-- Notification Bell Icon Center -->
+          <div style="position: relative;">
+            <button class="icon-btn" id="notifBellBtn" title="Notification Log Center">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notifBadgeCount" class="notif-badge" style="display: none;">0</span>
+            </button>
+            
+            <!-- Notification Dropdown Panel -->
+            <div id="notifDropdown" class="notif-dropdown">
+              <div class="notif-dropdown-header">
+                <h4><i class="fa-solid fa-envelope-open-text"></i> SMS & Email Dispatch Log</h4>
+                <button class="icon-btn" id="closeNotifDropdown" style="width: 24px; height: 24px; font-size: 11px;"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div id="notifListContainer" class="notif-list">
+                <div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">No notifications dispatched yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          
+          <!-- Auth User Profile & Login/Logout Action -->
+          <div class="user-auth-badge" id="userAuthBadge" style="display: flex; align-items: center; gap: 10px;">
+            <!-- Rendered dynamically by script.js -->
+          </div>
+
+          <!-- Direct Live Camera Launcher Button in Top Bar -->
+          <button class="btn btn-primary" id="topHeaderCameraBtn" style="background: linear-gradient(135deg, #059669, #047857); font-size: 14px; padding: 10px 20px; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);">
+            <i class="fa-solid fa-camera fa-lg"></i> <span data-i18n="btn_activate_camera">⚡ Activate Camera</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Views Container -->
+      <main class="content-area">
+
+        <!-- Banner Alert when SMS / Email Notification is Sent -->
+        <div id="dispatchAlertBanner" class="dispatch-banner" style="display: none; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="dispatch-icon" id="dispatchIconBox"><i class="fa-solid fa-paper-plane"></i></div>
+            <div>
+              <h4 id="dispatchTitle" style="font-size: 14px; font-weight: 700; color: #ffffff;">SMS Notification Sent!</h4>
+              <p id="dispatchMessage" style="font-size: 12px; color: #d1fae5; margin-top: 2px;">Security login confirmation alert dispatched to phone: +91 9876543210</p>
+            </div>
+          </div>
+          <button class="icon-btn" onclick="document.getElementById('dispatchAlertBanner').style.display='none'" style="background: transparent; border: none; color: white;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-content active">
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon green">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <div class="kpi-data">
+                <h3 id="kpiTotalRecords">0</h3>
+                <p data-i18n="kpi_total_records">Total Geotagged Fields</p>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon green">
+                <i class="fa-solid fa-seedling"></i>
+              </div>
+              <div class="kpi-data">
+                <h3 id="kpiHealthyCount">0</h3>
+                <p data-i18n="kpi_healthy">Healthy Crop Fields</p>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon amber">
+                <i class="fa-solid fa-droplet"></i>
+              </div>
+              <div class="kpi-data">
+                <h3 id="kpiWaterCount">0</h3>
+                <p data-i18n="kpi_water">Irrigation Required</p>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon red">
+                <i class="fa-solid fa-bug"></i>
+              </div>
+              <div class="kpi-data">
+                <h3 id="kpiDiseaseCount">0</h3>
+                <p data-i18n="kpi_disease">Disease Alerts</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="analytics-grid">
+            <div class="chart-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-column"></i> <span data-i18n="chart_health_title">Field Health Distribution</span></h3>
+                <span class="badge badge-healthy" data-i18n="badge_live_status">Live Status</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="healthChart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-donut"></i> <span data-i18n="chart_variety_title">Crop Variety Breakdown</span></h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="varietyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Activity List -->
+          <div class="table-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="recent_inspected_title">Recently Inspected Fields</span></h3>
+              <button class="btn btn-outline" id="viewAllRecordsBtn" data-i18n="btn_view_history">View All History</button>
+            </div>
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_photo">Photo</th>
+                  <th data-i18n="th_crop_name">Crop Name</th>
+                  <th data-i18n="th_status">Status</th>
+                  <th data-i18n="th_location">Location / Coordinates</th>
+                  <th data-i18n="th_date">Date & Time</th>
+                  <th data-i18n="th_action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentRecordsTableBody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: PHOTO AI TAG & SCAN ==================== -->
+        <section id="tab-add" class="tab-content">
+          <div class="form-container">
+            <div class="card-header" style="margin-bottom: 20px;">
+              <h3><i class="fa-solid fa-circle-play" style="color: var(--primary-500);"></i> <span data-i18n="scanner_card_title">Live Picture Upload & AI Scanner System</span></h3>
+              <p style="font-size: 13px; color: var(--text-muted);" data-i18n="scanner_card_sub">
+                Capture live camera picture or drop a photo file to display <strong>Live Location Map & Written Full Address directly under photo</strong>!
+              </p>
+            </div>
+
+            <!-- Upload Box Dropzone (First Step) -->
+            <div class="media-capture-box" style="margin-bottom: 24px; padding: 32px 20px; border: 2px dashed var(--primary-500); background: rgba(16, 185, 129, 0.04);">
+              
+              <!-- Hidden native camera input fallback -->
+              <input type="file" id="cameraNativeInput" accept="image/*" capture="environment" style="display: none;">
+              <input type="file" id="imageFileInput" accept="image/*" style="display: none;">
+
+              <div style="margin-bottom: 16px;">
+                <i class="fa-solid fa-camera-retro fa-3x" style="color: var(--primary-600); margin-bottom: 12px;"></i>
+                <h4 style="font-size: 18px; font-weight: 700; color: var(--text-main);" data-i18n="dropzone_heading">Live Picture Upload System Active</h4>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;" data-i18n="dropzone_sub">Click button below to open camera or drag & drop crop image file</p>
+              </div>
+
+              <div class="media-actions" style="gap: 16px; flex-wrap: wrap; justify-content: center;">
+                <button type="button" class="btn btn-primary" id="openCameraBtn" style="padding: 16px 32px; font-size: 16px; background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 4px 18px rgba(16, 185, 129, 0.45);">
+                  <i class="fa-solid fa-camera fa-lg"></i> <span data-i18n="btn_take_live_photo">📸 Take Live Camera Photo</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('imageFileInput').click()" style="padding: 16px 28px; font-size: 15px; background: var(--bg-card); border-color: var(--primary-500); color: var(--primary-700);">
+                  <i class="fa-solid fa-cloud-arrow-up fa-lg"></i> <span data-i18n="btn_upload_file">📂 Upload Photo File</span>
+                </button>
+              </div>
+
+              <!-- AI Scanning Beam Animation Banner -->
+              <div id="aiScanOverlay" style="display: none; margin-top: 20px; position: relative; padding: 20px; background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); border: 1px dashed var(--primary-500);">
+                <div class="scan-laser-line"></div>
+                <p style="font-size: 14px; font-weight: 700; color: var(--primary-700); margin-bottom: 4px;">
+                  <i class="fa-solid fa-microscope fa-spin"></i> <span data-i18n="ai_scanning_msg">AI Field Scanner Analyzing Photo...</span>
+                </p>
+                <span style="font-size: 12px; color: var(--text-muted);" id="scanProgressText">Reading EXIF GPS metadata, pinpointing live map & resolving written location address...</span>
+              </div>
+
+              <!-- Watermarked Preview Canvas -->
+              <div class="preview-image-container" id="previewContainer" style="margin-top: 24px;">
+                <canvas id="watermarkCanvas"></canvas>
+                
+                <!-- Live Location Interactive Mini-Map Directly Under Photo -->
+                <div class="photo-mini-map-box">
+                  <div class="caption-header" style="background: rgba(16, 185, 129, 0.15); padding: 8px 12px; border-radius: 6px 6px 0 0; border-bottom: 1px solid var(--primary-500);">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span data-i18n="caption_map_header">LIVE PHOTO LOCATION INTERACTIVE MAP</span>
+                  </div>
+                  <div id="photoMiniMap"></div>
+                </div>
+
+                <!-- Written Location Full Address Card Directly Under Photo -->
+                <div class="photo-location-caption" id="photoLocationCaption">
+                  <div class="caption-header">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span data-i18n="caption_address_header">LIVE GEOTAGGED FULL ADDRESS & GEOLOCATION DETAILS</span>
+                  </div>
+
+                  <!-- Distinct District, State & PIN Code Pills -->
+                  <div class="caption-grid-pills" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; margin-top: 8px;">
+                    <div style="background: rgba(16, 185, 129, 0.15); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--primary-500);">
+                      <span style="font-size: 10px; font-weight: 700; color: #a7f3d0; text-transform: uppercase; display: block;">🏛️ DISTRICT (जिला / ଜିଲ୍ଲା):</span>
+                      <strong id="captionDistrictText" style="font-size: 14px; color: #ffffff;">Khordha</strong>
+                    </div>
+
+                    <div style="background: rgba(59, 130, 246, 0.15); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid #3b82f6;">
+                      <span style="font-size: 10px; font-weight: 700; color: #93c5fd; text-transform: uppercase; display: block;">🗺️ STATE (राज्य / ରାଜ୍ୟ):</span>
+                      <strong id="captionStateText" style="font-size: 14px; color: #ffffff;">Odisha</strong>
+                    </div>
+
+                    <div style="background: rgba(245, 158, 11, 0.15); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid #f59e0b;">
+                      <span style="font-size: 10px; font-weight: 700; color: #fde68a; text-transform: uppercase; display: block;">📮 PIN CODE (पिन कोड):</span>
+                      <strong id="captionPincodeText" style="font-size: 14px; color: #ffffff;">751001</strong>
+                    </div>
+                  </div>
+
+                  <div class="caption-body">
+                    <p id="captionExactLocationText" style="font-size: 13.5px; font-weight: 600; color: #ffffff;">📍 <strong>Exact Location Address:</strong> Resolving live location address...</p>
+                    <p id="captionAddressText" style="font-size: 12.5px; color: var(--text-muted); display: none;">📍 <strong>Full Display Name:</strong> --</p>
+                    <p id="captionCoordsText" style="font-size: 12.5px;">🌐 <strong>GPS Coordinates:</strong> Latitude: -- | Longitude: --</p>
+                    <p id="captionTimeText" style="font-size: 11.5px; color: var(--text-light);">📅 <strong>Timestamp:</strong> --</p>
+                  </div>
+
+                  <!-- Live Weather Snapshot Under Address -->
+                  <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.2); font-size: 12px; display: flex; gap: 16px; align-items: center;">
+                    <span style="color: var(--primary-500); font-weight: 700;"><i class="fa-solid fa-cloud-sun"></i> FIELD WEATHER:</span>
+                    <span id="photoWeatherText">31.5 °C | Humidity: 74% | Wind: 12 km/h</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Auto Detection Results Card + Direct 1-Click Save Buttons -->
+            <div id="aiDetectedResultCard" class="ai-detected-panel" style="display: none; margin-bottom: 24px;">
+              <div class="detected-header">
+                <span class="ai-badge"><i class="fa-solid fa-bolt"></i> Auto-Detected by AI & EXIF</span>
+                <span id="aiConfidenceBadge" style="font-size: 12px; font-weight: 700; color: var(--primary-700);">95% Match Confidence</span>
+              </div>
+
+              <div class="detected-grid">
+                <div class="detected-item">
+                  <div class="detected-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+                  <div>
+                    <label data-i18n="lbl_detected_crop">Detected Crop Name</label>
+                    <h4 id="detectedCropNameText">Paddy (Rice)</h4>
+                  </div>
+                </div>
+
+                <div class="detected-item">
+                  <div class="detected-icon"><i class="fa-solid fa-mountain-sun"></i></div>
+                  <div>
+                    <label data-i18n="lbl_detected_field">Detected Field / Soil Type</label>
+                    <h4 id="detectedFieldTypeText">Alluvial Wetland Field</h4>
+                  </div>
+                </div>
+
+                <div class="detected-item">
+                  <div class="detected-icon"><i class="fa-solid fa-location-dot"></i></div>
+                  <div>
+                    <label data-i18n="lbl_detected_location">Detected Location & Address</label>
+                    <h4 id="detectedLocationText">Bhubaneswar Sector 4, Odisha</h4>
+                  </div>
+                </div>
+
+                <div class="detected-item">
+                  <div class="detected-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                  <div>
+                    <label data-i18n="lbl_detected_health">Health Condition</label>
+                    <h4 id="detectedHealthText">Healthy Vegetation</h4>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Direct 1-Click Save Action Bar -->
+              <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--primary-500); display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" id="downloadWatermarkImgBtn">
+                  <i class="fa-solid fa-file-image"></i> <span data-i18n="btn_download_photo">Download Geotagged Photo</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="quickSaveAiRecordBtn" style="padding: 12px 24px; font-size: 14px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+                  <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_quick_save">Quick Save Geotag Record</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto-Populated Form -->
+            <form id="cropForm">
+              <div class="form-grid">
+                
+                <div class="form-group">
+                  <label for="cropName"><i class="fa-solid fa-wheat-awn"></i> <span data-i18n="form_crop_name">Crop Name *</span></label>
+                  <input type="text" id="cropName" placeholder="Auto-detected or enter crop name" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="varietyName"><i class="fa-solid fa-dna"></i> <span data-i18n="form_variety">Variety / Hybrid</span></label>
+                  <input type="text" id="varietyName" placeholder="e.g. Basmati 1509, Hybrid-1">
+                </div>
+
+                <div class="form-group">
+                  <label for="cropStatus"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="form_health_status">Crop Health Status *</span></label>
+                  <select id="cropStatus" required>
+                    <option value="Healthy">Healthy (Normal Growth)</option>
+                    <option value="Disease">Disease / Pest Infection</option>
+                    <option value="Need Water">Need Water / Moisture Stress</option>
+                    <option value="Harvest Ready">Harvest Ready</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="soilType"><i class="fa-solid fa-mountain"></i> <span data-i18n="form_soil_type">Field / Soil Type *</span></label>
+                  <select id="soilType" required>
+                    <option value="Alluvial Soil">Alluvial Wetland Field</option>
+                    <option value="Black Cotton Soil">Black Cotton Clay Soil Field</option>
+                    <option value="Loamy Soil">Loamy Soil Field</option>
+                    <option value="Red Sandy Soil">Red Sandy Soil Field</option>
+                    <option value="Clay Loam">Clay Loam Field</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="farmerName"><i class="fa-solid fa-user-farmer"></i> <span data-i18n="form_farmer_name">Farmer / Owner Name</span></label>
+                  <input type="text" id="farmerName" placeholder="e.g. Rajesh Kumar">
+                </div>
+
+                <div class="form-group">
+                  <label for="fieldArea"><i class="fa-solid fa-vector-square"></i> <span data-i18n="form_field_area">Field Area (Acres)</span></label>
+                  <input type="number" step="0.1" id="fieldArea" placeholder="e.g. 2.5">
+                </div>
+
+                <!-- GPS Location Section -->
+                <div class="form-group full-width">
+                  <label><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="form_gps_section">Field Location & Coordinates</span></label>
+                  <div class="location-box">
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                      <button type="button" class="btn btn-primary" id="getGpsBtn">
+                        <i class="fa-solid fa-crosshairs"></i> <span data-i18n="btn_refresh_gps">Refresh Browser GPS</span>
+                      </button>
+                      <button type="button" class="btn btn-outline" id="pickOnMapBtn">
+                        <i class="fa-solid fa-map-pin"></i> <span data-i18n="btn_select_map">Select Spot on Map</span>
+                      </button>
+                    </div>
+                    
+                    <div class="location-coords" id="coordsDisplay">
+                      Latitude: Not captured | Longitude: Not captured
+                    </div>
+
+                    <div style="font-size: 13px; color: var(--text-muted);" id="addressDisplay">
+                      <i class="fa-solid fa-earth-asia"></i> Address: Upload photo to extract EXIF location or click "Refresh Browser GPS".
+                    </div>
+                  </div>
+                  <input type="hidden" id="latInput" required>
+                  <input type="hidden" id="lngInput" required>
+                </div>
+
+                <!-- AI Diagnostic Engine Output -->
+                <div class="form-group full-width" id="aiAssessmentCard" style="background: var(--primary-50); border-radius: var(--radius-md); padding: 16px;">
+                  <h4 style="font-size: 14px; color: var(--primary-800); margin-bottom: 6px;"><i class="fa-solid fa-robot"></i> Smart Agronomist Assessment</h4>
+                  <p id="aiAssessmentText" style="font-size: 13px; color: var(--text-main);">
+                    Upload a crop photo to trigger automated visual diagnosis, health scoring, and treatment advice.
+                  </p>
+                </div>
+
+                <!-- Voice Notes & Text Notes Section -->
+                <div class="form-group full-width">
+                  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 4px;">
+                    <label for="farmerNotes"><i class="fa-solid fa-microphone-lines"></i> <span data-i18n="form_notes_label">Field Observations (Voice & Text Notes)</span></label>
+                    
+                    <!-- Voice Mic Recording Button -->
+                    <button type="button" class="btn btn-outline" id="voiceDictateBtn" style="padding: 6px 14px; font-size: 12px; border-color: var(--primary-500); color: var(--primary-700);">
+                      <i class="fa-solid fa-microphone"></i> <span data-i18n="btn_speak_voice">Speak Voice Note (Microphone)</span>
+                    </button>
+                  </div>
+
+                  <!-- Quick Preset Tags -->
+                  <div class="quick-preset-tags">
+                    <span class="preset-tag" onclick="appendQuickNote('🌿 Applied N-P-K fertilizer top-dressing.')">+ 🌿 Fertilizer Applied</span>
+                    <span class="preset-tag" onclick="appendQuickNote('💧 Soil moisture low, irrigation required.')">+ 💧 Need Irrigation</span>
+                    <span class="preset-tag" onclick="appendQuickNote('🐛 Pest leaf spots observed on lower canopy.')">+ 🐛 Pest Spotted</span>
+                    <span class="preset-tag" onclick="appendQuickNote('🌾 Crop fully mature, ready for harvest.')">+ 🌾 Harvest Ready</span>
+                  </div>
+
+                  <textarea id="farmerNotes" rows="4" placeholder="Speak into microphone or type custom field notes here..."></textarea>
+                  
+                  <div id="micStatusIndicator" style="display: none; font-size: 12px; color: #ef4444; font-weight: 600; margin-top: 4px;">
+                    <i class="fa-solid fa-circle fa-beat"></i> Listening... Speak now to transcribe notes!
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Main Save Buttons -->
+              <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="reset" class="btn btn-outline" data-i18n="btn_reset_form">Reset Form</button>
+                <button type="submit" class="btn btn-primary" style="padding: 14px 28px; font-size: 15px;">
+                  <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_record">Save Geotag Record</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: FIELD MAP ==================== -->
+        <section id="tab-map" class="tab-content">
+          <div class="map-view-container">
+            <div class="map-controls-bar">
+              <div class="map-layer-selector">
+                <button class="layer-btn active" id="layerStreetBtn"><i class="fa-solid fa-map"></i> Street View</button>
+                <button class="layer-btn" id="layerSatelliteBtn"><i class="fa-solid fa-satellite"></i> Satellite View</button>
+                <button class="layer-btn" id="layerTopoBtn"><i class="fa-solid fa-mountain-sun"></i> Topo View</button>
+              </div>
+
+              <div class="search-filter-group">
+                <label style="margin-right: 4px;">Filter Pin:</label>
+                <select id="mapFilterStatus" style="padding: 8px 12px;">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Healthy">Healthy Only</option>
+                  <option value="Disease">Disease Only</option>
+                  <option value="Need Water">Need Water Only</option>
+                  <option value="Harvest Ready">Harvest Ready Only</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Leaflet Map Container -->
+            <div id="map"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: RECORDS & HISTORY ==================== -->
+        <section id="tab-records" class="tab-content">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="search-filter-group">
+                <input type="text" id="searchInput" placeholder="Search by crop, farmer, or location...">
+                <select id="tableFilterStatus">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Healthy">Healthy</option>
+                  <option value="Disease">Disease</option>
+                  <option value="Need Water">Need Water</option>
+                  <option value="Harvest Ready">Harvest Ready</option>
+                </select>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" id="exportCsvBtn">
+                  <i class="fa-solid fa-file-csv"></i> Save CSV
+                </button>
+                <button class="btn btn-outline" id="backupRecordsJsonBtn">
+                  <i class="fa-solid fa-file-code"></i> Save JSON Backup
+                </button>
+                <button class="btn btn-outline" id="printReportBtn">
+                  <i class="fa-solid fa-print"></i> Print PDF Report
+                </button>
+              </div>
+            </div>
+
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_photo">Photo</th>
+                  <th data-i18n="th_crop_type">Crop & Field Type</th>
+                  <th data-i18n="th_status">Status</th>
+                  <th data-i18n="th_farmer_area">Farmer / Field Area</th>
+                  <th data-i18n="th_geotag_address">Geotag Coordinates & Address</th>
+                  <th data-i18n="th_date_inspection">Date Inspection</th>
+                  <th data-i18n="th_actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fullRecordsTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: ADVANCE WEATHER & AGRO CLIMATE ==================== -->
+        <section id="tab-insights" class="tab-content">
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- City Search & Real-Time Open-Meteo Header Card -->
+            <div class="chart-card" style="background: linear-gradient(135deg, rgba(15, 35, 23, 0.95), rgba(6, 95, 70, 0.95)); color: white;">
+              
+              <!-- Location Search Bar -->
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.15);">
+                <div>
+                  <h3 style="color: white; font-size: 20px;"><i class="fa-solid fa-cloud-sun-rain" style="color: #10b981;"></i> <span data-i18n="weather_header_title">Advance Agro-Meteorological Weather Station</span></h3>
+                  <p style="font-size: 13px; color: #d1fae5; margin-top: 2px;" data-i18n="weather_header_sub">Real-Time Open-Meteo Satellite Sync & ET0 Crop Water Loss Estimation</p>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                  <input type="text" id="weatherSearchInput" placeholder="Search City (e.g. Ludhiana, Patna, Nashik)..." style="padding: 10px 14px; width: 260px; font-size: 13px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white;">
+                  <button class="btn btn-primary" id="weatherSearchBtn" style="padding: 10px 16px;"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="btn_search">Search</span></button>
+                  <button class="btn btn-outline" id="refreshWeatherBtn" style="color: white; border-color: rgba(255,255,255,0.3);"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_sync_gps">Sync GPS</span></button>
+                </div>
+              </div>
+
+              <!-- Main Temperature & Live Station Summary -->
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+                <div>
+                  <span style="font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 1px; text-transform: uppercase;">📡 LIVE SATELLITE RADAR READOUT</span>
+                  <h2 id="wTemp" style="font-size: 48px; font-weight: 800; color: #ffffff; margin-top: 4px; line-height: 1;">31.5 °C</h2>
+                  <p id="wCondition" style="font-size: 16px; font-weight: 700; color: #a7f3d0; margin-top: 6px;">☀️ Clear Sunny Sky (Ideal Photosynthesis Stage)</p>
+                  <p id="wLocation" style="font-size: 12px; color: #9ca3af; margin-top: 4px;">Location: Bhubaneswar Sector 4, Odisha (Lat: 20.2961, Lng: 85.8245)</p>
+                </div>
+
+                <!-- 6 Advanced Agro-Metrics Grid -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; flex: 1; max-width: 620px;">
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-droplet" style="color: #3b82f6;"></i> Relative Humidity</span>
+                    <h4 id="wHumidity" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">74 %</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">Dew Point: 21.2°C</span>
+                  </div>
+
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-wind" style="color: #93c5fd;"></i> Wind & Gusts</span>
+                    <h4 id="wWind" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">12 km/h</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">Gusts: 18 km/h (SW)</span>
+                  </div>
+
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-sun" style="color: #f59e0b;"></i> UV & Sun Index</span>
+                    <h4 id="wUv" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">6.2</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">Moderate Radiation</span>
+                  </div>
+
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-faucet-drip" style="color: #60a5fa;"></i> ET0 Water Loss</span>
+                    <h4 id="wEt0" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">4.6 mm/day</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">Daily Transpiration</span>
+                  </div>
+
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-gauge-high" style="color: #f472b6;"></i> Surface Pressure</span>
+                    <h4 id="wPressure" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">1012 hPa</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">Barometric Normal</span>
+                  </div>
+
+                  <div style="background: rgba(255,255,255,0.08); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.12);">
+                    <span style="font-size: 11px; color: #d1fae5;"><i class="fa-solid fa-leaf" style="color: #34d399;"></i> Air Quality (AQI)</span>
+                    <h4 id="wAqi" style="font-size: 18px; font-weight: 700; color: white; margin-top: 4px;">42 (Good)</h4>
+                    <span style="font-size: 10px; color: #9ca3af;">PM2.5: 11 µg/m³</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 24-Hour Hourly Weather Curve Chart -->
+            <div class="chart-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-line" style="color: var(--primary-600);"></i> 24-Hour Hourly Weather & Temperature Curve</h3>
+                <span class="badge badge-healthy">Live Hourly Timeline</span>
+              </div>
+              <div class="chart-container" style="height: 250px;">
+                <canvas id="hourlyWeatherChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Smart Agro-Climate Decision Matrix Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+              
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; border-left: 4px solid #10b981;">
+                <h4 style="font-size: 15px; font-weight: 700; color: var(--primary-700); margin-bottom: 8px;">
+                  <i class="fa-solid fa-helicopter"></i> Drone & Pesticide Spray Window
+                </h4>
+                <div style="font-size: 13px; color: var(--text-main);">
+                  <span class="badge badge-healthy" style="margin-bottom: 8px;">✅ OPTIMAL SPRAY WINDOW</span>
+                  <p>Wind velocity is 12 km/h (< 15 km/h limit) with zero rain probability for 12 hours. Ideal window for liquid fertilizer top-dressing or bio-pesticides.</p>
+                </div>
+              </div>
+
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; border-left: 4px solid #3b82f6;">
+                <h4 style="font-size: 15px; font-weight: 700; color: #1d4ed8; margin-bottom: 8px;">
+                  <i class="fa-solid fa-droplet"></i> ET0 Irrigation Water Demand
+                </h4>
+                <div style="font-size: 13px; color: var(--text-main);">
+                  <strong style="color: #2563eb;">Estimated Crop Evaporation: 4.6 mm/day</strong>
+                  <p style="margin-top: 4px;">Field loses approximately 46,000 Liters of water per Hectare daily. Recommend 40 minutes drip irrigation cycle today.</p>
+                </div>
+              </div>
+
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; border-left: 4px solid #f59e0b;">
+                <h4 style="font-size: 15px; font-weight: 700; color: #b45309; margin-bottom: 8px;">
+                  <i class="fa-solid fa-bug"></i> Fungal Spore & Pest Threat Level
+                </h4>
+                <div style="font-size: 13px; color: var(--text-main);">
+                  <span class="badge badge-water" style="margin-bottom: 8px;">🟡 MODERATE SPORE RISK</span>
+                  <p>High humidity (74%) and 31.5°C temp create moderate conditions for Downy Mildew / Rust Spores in Paddy & Sugarcane. Inspect leaf undersides.</p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 7-Day Agro Forecast Grid -->
+            <div class="chart-card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-calendar-week" style="color: var(--primary-600);"></i> 7-Day Field Agriculture Weather Forecast</h3>
+                <span style="font-size: 12px; color: var(--text-muted);">Satellite Daily Outlook</span>
+              </div>
+              <div id="agroForecastGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px;">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- User Login & Registration Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="authModalTitle"><i class="fa-solid fa-user-lock"></i> Account Login / Register</h3>
+        <button class="icon-btn" id="closeAuthModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Auth Tab Switcher -->
+      <div style="display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-main);">
+        <button id="authTabLoginBtn" class="auth-tab-btn active" style="flex: 1; padding: 12px; font-weight: 700; border: none; background: transparent; cursor: pointer; border-bottom: 2px solid var(--primary-600); color: var(--primary-700);">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+        <button id="authTabRegBtn" class="auth-tab-btn" style="flex: 1; padding: 12px; font-weight: 700; border: none; background: transparent; cursor: pointer; color: var(--text-muted);">
+          <i class="fa-solid fa-user-plus"></i> Register
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- LOGIN FORM PANEL -->
+        <form id="loginForm">
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="form-group">
+              <label for="loginIdentifier"><i class="fa-solid fa-phone"></i> Phone Number or Email Address *</label>
+              <input type="text" id="loginIdentifier" placeholder="e.g. 9876543210 or farmer@agri.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword"><i class="fa-solid fa-lock"></i> Password / Security PIN *</label>
+              <input type="password" id="loginPassword" placeholder="Enter your password" required>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+              <label style="font-weight: 400; cursor: pointer;">
+                <input type="checkbox" id="rememberMe" checked> Remember session
+              </label>
+              <a href="#" onclick="alert('For demo account login, click any quick demo user below!')" style="color: var(--primary-600); text-decoration: none; font-weight: 600;">Forgot Password?</a>
+            </div>
+
+            <!-- Quick Demo Accounts -->
+            <div style="background: var(--primary-50); border: 1px dashed var(--primary-500); padding: 12px; border-radius: var(--radius-md);">
+              <span style="font-size: 11px; font-weight: 700; color: var(--primary-800); text-transform: uppercase;">⚡ Quick 1-Click Demo Login:</span>
+              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11px; background: white;" onclick="fillDemoLogin('9876543210', 'Rajesh Kumar (Agronomist)')">
+                  📞 9876543210 (Rajesh)
+                </button>
+                <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 11px; background: white;" onclick="fillDemoLogin('farmer@agri.com', 'Gurpreet Singh (Farmer)')">
+                  📧 farmer@agri.com (Gurpreet)
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px; justify-content: center; margin-top: 8px;">
+              <i class="fa-solid fa-right-to-bracket"></i> Login & Send Security Alert
+            </button>
+          </div>
+        </form>
+
+        <!-- REGISTER FORM PANEL -->
+        <form id="registerForm" style="display: none;">
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="form-group">
+              <label for="regFullName"><i class="fa-solid fa-user"></i> Full Name *</label>
+              <input type="text" id="regFullName" placeholder="e.g. Ramesh Verma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regIdentifier"><i class="fa-solid fa-phone"></i> Phone Number or Email Address *</label>
+              <input type="text" id="regIdentifier" placeholder="e.g. 9123456789 or ramesh@agri.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regRole"><i class="fa-solid fa-user-gear"></i> Account Role</label>
+              <select id="regRole">
+                <option value="Field Agronomist">Field Agronomist</option>
+                <option value="Farmer / Landowner">Farmer / Landowner</option>
+                <option value="Agricultural Officer">Agricultural Officer</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="regPassword"><i class="fa-solid fa-lock"></i> Create Password / PIN *</label>
+              <input type="password" id="regPassword" placeholder="Create a password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px; justify-content: center; margin-top: 8px;">
+              <i class="fa-solid fa-user-plus"></i> Create Account & Send SMS/Email Alert
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Live Camera Snapshot Viewfinder Modal -->
+  <div class="modal-overlay" id="cameraModal">
+    <div class="modal-card" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-camera"></i> Live Field Camera AI Scanner</h3>
+        <button class="icon-btn" id="closeCameraModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="text-align: center; position: relative;">
+        <!-- Live Video Viewfinder Stream -->
+        <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; background: #000;">
+          <video id="videoStream" autoplay playsinline style="width: 100%; max-height: 380px; object-fit: cover; display: block;"></video>
+          
+          <!-- Viewfinder Target Grid Overlay -->
+          <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 220px; height: 220px; border: 2px dashed rgba(16, 185, 129, 0.8); border-radius: 12px; pointer-events: none; display: flex; align-items: center; justify-content: center;">
+            <span style="color: #10b981; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px;">Align Crop Leaves Inside Frame</span>
+          </div>
+
+          <!-- Flash shutter animation effect -->
+          <div id="cameraFlashOverlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: white; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button class="btn btn-outline" id="switchCamBtn" type="button">
+          <i class="fa-solid fa-camera-rotate"></i> Flip Front/Back Cam
+        </button>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" id="stopCameraBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="captureSnapshotBtn" type="button" style="padding: 12px 24px; font-size: 15px; background: linear-gradient(135deg, #10b981, #047857);">
+            <i class="fa-solid fa-camera"></i> Take Snapshot & Auto Geotag
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record Details View Modal -->
+  <div class="modal-overlay" id="recordDetailsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalCropTitle">Crop Field Details</h3>
+        <button class="icon-btn" id="closeDetailsModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modalDetailsBody">
+        <!-- Filled dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="closeDetailsModalFooterBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Save Notification -->
+  <div id="toastNotification" class="toast-notification">
+    <i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Record Saved Successfully!</span>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+  
+  <!-- App Scripts -->
+  <script src="sample-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

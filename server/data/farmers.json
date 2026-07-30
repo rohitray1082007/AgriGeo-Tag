@@ -1,0 +1,57 @@
+[
+  {
+    "id": "f-1785402115978",
+    "name": "rohit ray",
+    "phone": "9348315479",
+    "email": "",
+    "state": "Odisha",
+    "district": "Khordha",
+    "village": "Zone 1",
+    "totalLandAcres": 3.5,
+    "primaryCrop": "Paddy (Rice)",
+    "assignedOfficerId": "u-1",
+    "createdAt": "2026-07-30T09:01:55.978Z"
+  },
+  {
+    "id": "f-101",
+    "name": "Rajesh Kumar",
+    "phone": "+91 9871112233",
+    "email": "rajesh.k@gmail.com",
+    "state": "Odisha",
+    "district": "Khordha",
+    "village": "Bhubaneswar Zone",
+    "totalLandAcres": 4.5,
+    "primaryCrop": "Paddy (Rice)",
+    "assignedOfficerId": "u-2",
+    "status": "Active",
+    "createdAt": "2026-07-30T08:35:47.846Z"
+  },
+  {
+    "id": "f-102",
+    "name": "Gurpreet Singh",
+    "phone": "+91 9872223344",
+    "email": "gurpreet.s@gmail.com",
+    "state": "Punjab",
+    "district": "Ludhiana",
+    "village": "Sector 2 Village",
+    "totalLandAcres": 8,
+    "primaryCrop": "Wheat",
+    "assignedOfficerId": "u-2",
+    "status": "Active",
+    "createdAt": "2026-07-30T08:35:47.846Z"
+  },
+  {
+    "id": "f-103",
+    "name": "Ramesh Verma",
+    "phone": "+91 9873334455",
+    "email": "ramesh.v@gmail.com",
+    "state": "Uttar Pradesh",
+    "district": "Lucknow",
+    "village": "Rural Belt",
+    "totalLandAcres": 5.2,
+    "primaryCrop": "Sugarcane",
+    "assignedOfficerId": "u-2",
+    "status": "Active",
+    "createdAt": "2026-07-30T08:35:47.846Z"
+  }
+]

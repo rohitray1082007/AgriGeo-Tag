@@ -1,0 +1,162 @@
+[
+  {
+    "id": "log-1785406032559",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_DELETED",
+    "details": "Deleted crop geotag record crop-1785406019776",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T10:07:12.560Z"
+  },
+  {
+    "id": "log-1785406019840",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_CREATED",
+    "details": "Created crop geotag for Paddy (Rice) at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T10:06:59.842Z"
+  },
+  {
+    "id": "log-1785404969817",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "ATTENDANCE_CHECKIN",
+    "details": "GPS Attendance check-in at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:49:29.818Z"
+  },
+  {
+    "id": "log-1785404406450",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "ATTENDANCE_CHECKIN",
+    "details": "GPS Attendance check-in at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:40:06.450Z"
+  },
+  {
+    "id": "log-1785404401819",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "ATTENDANCE_CHECKIN",
+    "details": "GPS Attendance check-in at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:40:01.819Z"
+  },
+  {
+    "id": "log-1785403418929",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_DELETED",
+    "details": "Deleted crop geotag record crop-1785403384988",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:23:38.929Z"
+  },
+  {
+    "id": "log-1785403384994",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_CREATED",
+    "details": "Created crop geotag for Paddy (Rice) at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:23:04.994Z"
+  },
+  {
+    "id": "log-1785403115240",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "USER_LOGIN",
+    "details": "User logged in as Admin",
+    "ipAddress": "::1",
+    "timestamp": "2026-07-30T09:18:35.243Z"
+  },
+  {
+    "id": "log-1785402683917",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_CREATED",
+    "details": "Created crop geotag for Paddy (Rice) at Lat 20.2961, Lng 85.8245",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:11:23.917Z"
+  },
+  {
+    "id": "log-1785402478745",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "CROP_CREATED",
+    "details": "Created crop geotag for Paddy (Rice) at Lat 20.2961, Lng 85.8245",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:07:58.747Z"
+  },
+  {
+    "id": "log-1785402194595",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "ATTENDANCE_CHECKIN",
+    "details": "GPS Attendance check-in at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:03:14.595Z"
+  },
+  {
+    "id": "log-1785402191359",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "ATTENDANCE_CHECKIN",
+    "details": "GPS Attendance check-in at Lat 20.4771, Lng 85.8265",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:03:11.359Z"
+  },
+  {
+    "id": "log-1785402115981",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "FARMER_CREATED",
+    "details": "Registered new farmer rohit ray in Khordha, Odisha",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T09:01:55.981Z"
+  },
+  {
+    "id": "log-1785402010373",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma (Admin)",
+    "role": "Admin",
+    "action": "USER_LOGIN",
+    "details": "User logged in as Admin",
+    "ipAddress": "::1",
+    "timestamp": "2026-07-30T09:00:10.377Z"
+  },
+  {
+    "id": "log-1",
+    "userId": "u-1",
+    "userName": "Rajesh Sharma",
+    "role": "Admin",
+    "action": "SYSTEM_INIT",
+    "details": "System database initialized with pre-seeded data.",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T08:35:47.846Z"
+  },
+  {
+    "id": "log-2",
+    "userId": "u-2",
+    "userName": "Vikram Singh",
+    "role": "Field Officer",
+    "action": "GEOTAG_CREATED",
+    "details": "Tagged new Paddy field at Lat 20.2961, Lng 85.8245.",
+    "ipAddress": "127.0.0.1",
+    "timestamp": "2026-07-30T08:35:47.846Z"
+  }
+]

@@ -281,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCharts();
   initVoiceDictation();
   initChatbot();
+  initCropGrowthTimeline();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -2258,4 +2259,71 @@ function generateAgriBotResponse(query) {
 
   return `🤖 I am <strong>AgriBot AI</strong>! I can help you diagnose leaf diseases, calculate irrigation water, check spray weather, and find field geotag coordinates. Feel free to ask any question!`;
 }
+
+// --- 15. Crop Growth Phenology Stage Timeline Engine ---
+function initCropGrowthTimeline() {
+  const slider = document.getElementById("cropAgeSlider");
+  if (slider) {
+    slider.addEventListener("input", (e) => {
+      updateCropGrowthStage(parseInt(e.target.value, 10));
+    });
+    updateCropGrowthStage(parseInt(slider.value, 10));
+  }
+}
+
+function updateCropGrowthStage(days) {
+  const daysVal = parseInt(days, 10) || 45;
+  const pct = Math.round((daysVal / 120) * 100);
+
+  const sliderText = document.getElementById("sliderValueText");
+  const badgeText = document.getElementById("growthDaysBadge");
+  const adviceText = document.getElementById("stageRecommendationText");
+
+  if (sliderText) sliderText.innerText = `Selected Crop Age: ${daysVal} Days`;
+  if (badgeText) badgeText.innerText = `📅 Day ${daysVal} of 120 (${pct}% Matured)`;
+
+  // Reset Stepper Cards
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById(`stepStage${i}`);
+    if (el) {
+      el.style.background = "var(--bg-main)";
+      el.style.border = "1px solid var(--border-color)";
+      el.style.opacity = "0.6";
+      const h5 = el.querySelector("h5");
+      if (h5) h5.style.color = "var(--text-main)";
+    }
+  }
+
+  let activeStageId = 1;
+  let advice = "";
+
+  if (daysVal <= 15) {
+    activeStageId = 1;
+    advice = "🌱 Seedling Emergence Stage: Maintain moist soil bed. Guard against soil-borne fungal pathogens.";
+  } else if (daysVal <= 45) {
+    activeStageId = 2;
+    advice = "🌿 Vegetative Tillering Stage: Apply 2nd Urea top-dressing (30kg/Acre) & maintain 3-5cm standing water level.";
+  } else if (daysVal <= 75) {
+    activeStageId = 3;
+    advice = "🌾 Panicle Initiation & Flowering: Critical pollination stage! Apply Potash & inspect for stem borer pests.";
+  } else if (daysVal <= 110) {
+    activeStageId = 4;
+    advice = "☀️ Grain Milk & Dough Ripening Stage: Drain excess standing water 10 days before harvest to accelerate grain hardening.";
+  } else {
+    activeStageId = 5;
+    advice = "🚜 Harvest Ready: Grain moisture content is optimal (14%). Schedule combine harvester for peak yield.";
+  }
+
+  const activeEl = document.getElementById(`stepStage${activeStageId}`);
+  if (activeEl) {
+    activeEl.style.background = "var(--primary-50)";
+    activeEl.style.border = "2px solid var(--primary-600)";
+    activeEl.style.opacity = "1";
+    const h5 = activeEl.querySelector("h5");
+    if (h5) h5.style.color = "var(--primary-800)";
+  }
+
+  if (adviceText) adviceText.innerText = advice;
+}
+
 

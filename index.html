@@ -447,6 +447,72 @@
 
               </div>
 
+              <!-- Interactive Crop Growth Stage Timeline Card -->
+              <div class="crop-growth-card" style="margin-top: 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);">
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                  <div>
+                    <h4 style="font-size: 16px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                      <i class="fa-solid fa-timeline" style="color: var(--primary-600);"></i> Crop Growth Stage & Phenology Timeline
+                    </h4>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Track plant maturity, Days Since Sowing (DSS), and estimated harvest countdown.</p>
+                  </div>
+                  <span id="growthDaysBadge" class="badge badge-healthy" style="font-size: 12px; padding: 6px 14px;">📅 Day 45 of 120 (38% Matured)</span>
+                </div>
+
+                <!-- Interactive Growth Slider -->
+                <div style="margin-bottom: 20px; background: var(--bg-main); padding: 14px; border-radius: var(--radius-md);">
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 8px;">
+                    <span>🌱 Sowing (Day 0)</span>
+                    <span id="sliderValueText" style="color: var(--primary-700); font-size: 13px;">Selected Crop Age: 45 Days</span>
+                    <span>🌾 Harvest (Day 120)</span>
+                  </div>
+                  <input type="range" id="cropAgeSlider" min="1" max="120" value="45" style="width: 100%; height: 8px; cursor: pointer; accent-color: var(--primary-600);">
+                </div>
+
+                <!-- Visual 5-Stage Stepper Timeline Bar -->
+                <div class="growth-stepper-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; text-align: center;">
+                  
+                  <div class="growth-step active" id="stepStage1" style="background: var(--bg-main); padding: 12px 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                    <span style="font-size: 20px;">🌱</span>
+                    <h5 style="font-size: 12px; font-weight: 700; margin-top: 4px;">1. Seedling</h5>
+                    <span style="font-size: 10px; color: var(--text-muted);">0 - 15 Days</span>
+                  </div>
+
+                  <div class="growth-step active" id="stepStage2" style="background: var(--primary-50); padding: 12px 8px; border-radius: var(--radius-md); border: 2px solid var(--primary-600);">
+                    <span style="font-size: 20px;">🌿</span>
+                    <h5 style="font-size: 12px; font-weight: 700; color: var(--primary-800); margin-top: 4px;">2. Tillering</h5>
+                    <span style="font-size: 10px; color: var(--primary-700); font-weight: 600;">16 - 45 Days</span>
+                  </div>
+
+                  <div class="growth-step" id="stepStage3" style="background: var(--bg-main); padding: 12px 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color); opacity: 0.7;">
+                    <span style="font-size: 20px;">🌾</span>
+                    <h5 style="font-size: 12px; font-weight: 700; margin-top: 4px;">3. Flowering</h5>
+                    <span style="font-size: 10px; color: var(--text-muted);">46 - 75 Days</span>
+                  </div>
+
+                  <div class="growth-step" id="stepStage4" style="background: var(--bg-main); padding: 12px 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color); opacity: 0.7;">
+                    <span style="font-size: 20px;">☀️</span>
+                    <h5 style="font-size: 12px; font-weight: 700; margin-top: 4px;">4. Ripening</h5>
+                    <span style="font-size: 10px; color: var(--text-muted);">76 - 110 Days</span>
+                  </div>
+
+                  <div class="growth-step" id="stepStage5" style="background: var(--bg-main); padding: 12px 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color); opacity: 0.7;">
+                    <span style="font-size: 20px;">🚜</span>
+                    <h5 style="font-size: 12px; font-weight: 700; margin-top: 4px;">5. Harvest</h5>
+                    <span style="font-size: 10px; color: var(--text-muted);">111 - 120 Days</span>
+                  </div>
+
+                </div>
+
+                <!-- Stage Advisory Box -->
+                <div style="margin-top: 14px; padding: 10px 14px; background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); font-size: 12px; color: var(--text-main);">
+                  <strong>🎯 Current Phenology Recommendation:</strong>
+                  <span id="stageRecommendationText">Vegetative Tillering Stage: Apply 2nd Urea top-dressing (30kg/Acre) and maintain 3-5cm standing water in Paddy field.</span>
+                </div>
+
+              </div>
+
               <!-- Direct 1-Click Save Action Bar -->
               <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--primary-500); display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end;">
                 <button type="button" class="btn btn-outline" id="downloadWatermarkImgBtn">

@@ -949,6 +949,53 @@
     <i class="fa-solid fa-circle-check"></i> <span id="toastMsg">Record Saved Successfully!</span>
   </div>
 
+  <!-- Floating AI Agronomist & Crop Doctor Chatbot Widget -->
+  <div id="agriChatbotTrigger" class="chatbot-trigger" title="Ask AgriBot AI Crop Doctor">
+    <div class="chatbot-badge">1</div>
+    <i class="fa-solid fa-robot fa-lg"></i>
+    <span class="chatbot-label">Ask AgriBot AI</span>
+  </div>
+
+  <!-- AI Chatbot Modal Box -->
+  <div id="agriChatbotModal" class="chatbot-modal">
+    <div class="chatbot-header">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="bot-avatar">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div>
+          <h4 style="font-size: 14px; font-weight: 700; color: white;">AgriBot AI - Crop Doctor</h4>
+          <span style="font-size: 10px; color: #a7f3d0;"><i class="fa-solid fa-circle" style="font-size: 8px; color: #10b981;"></i> Online | Multi-Lang AI Support</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="closeChatbotBtn" style="background: transparent; border: none; color: white; width: 28px; height: 28px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div class="chatbot-messages" id="chatbotMessagesArea">
+      <div class="chat-msg bot">
+        <div class="msg-bubble">
+          👋 Hello! I am <strong>AgriBot AI</strong>, your personal Agro-Doctor & Farming Specialist! Ask me any question about crop diseases, irrigation, weather, or fertilizers.
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="chatbot-chips">
+      <span class="chat-chip" onclick="sendQuickChip('How to treat Paddy Leaf Blight?')">🌿 Paddy Blight Remedy</span>
+      <span class="chat-chip" onclick="sendQuickChip('How much water is needed today?')">💧 Crop Irrigation Demand</span>
+      <span class="chat-chip" onclick="sendQuickChip('Is pesticide spraying safe today?')">☀️ Spray Weather Advice</span>
+      <span class="chat-chip" onclick="sendQuickChip('Tell me my exact field location & district')">📍 My Field District & Address</span>
+    </div>
+
+    <!-- Chat Input Area -->
+    <div class="chatbot-input-box">
+      <input type="text" id="chatbotInput" placeholder="Ask AgriBot a question (or speak)...">
+      <button class="icon-btn" id="chatbotMicBtn" title="Speak into microphone" style="color: var(--primary-600);"><i class="fa-solid fa-microphone"></i></button>
+      <button class="btn btn-primary" id="sendChatbotBtn" style="padding: 8px 14px;"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
   <!-- External Libraries -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

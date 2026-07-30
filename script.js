@@ -280,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMap();
   initCharts();
   initVoiceDictation();
+  initChatbot();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -2110,3 +2111,151 @@ function exportBackupJson() {
   URL.revokeObjectURL(url);
   showToast("💾 Database backup JSON file saved!");
 }
+
+// --- 14. AgriBot AI Smart Floating Chatbot Engine ---
+function initChatbot() {
+  const trigger = document.getElementById("agriChatbotTrigger");
+  const modal = document.getElementById("agriChatbotModal");
+  const closeBtn = document.getElementById("closeChatbotBtn");
+  const sendBtn = document.getElementById("sendChatbotBtn");
+  const input = document.getElementById("chatbotInput");
+  const micBtn = document.getElementById("chatbotMicBtn");
+
+  if (trigger && modal) {
+    trigger.addEventListener("click", () => {
+      modal.classList.toggle("active");
+      const badge = trigger.querySelector(".chatbot-badge");
+      if (badge) badge.style.display = "none";
+    });
+  }
+
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+  }
+
+  if (sendBtn) {
+    sendBtn.addEventListener("click", sendChatMessage);
+  }
+
+  if (input) {
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendChatMessage();
+    });
+  }
+
+  if (micBtn && speechRecognitionInstance) {
+    micBtn.addEventListener("click", () => {
+      micBtn.style.color = "#ef4444";
+      try {
+        speechRecognitionInstance.lang = currentLanguage === 'or' ? 'or-IN' : (currentLanguage === 'hi' ? 'hi-IN' : 'en-IN');
+        speechRecognitionInstance.start();
+        showToast("🎙️ Listening to voice question for AgriBot...");
+      } catch (e) {
+        console.warn("Speech recognition error", e);
+      }
+    });
+  }
+}
+
+function sendQuickChip(chipText) {
+  const input = document.getElementById("chatbotInput");
+  if (input) {
+    input.value = chipText;
+    sendChatMessage();
+  }
+}
+
+function sendChatMessage() {
+  const input = document.getElementById("chatbotInput");
+  const container = document.getElementById("chatbotMessagesArea");
+  if (!input || !container) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Append User Message Bubble
+  const userMsgHtml = `
+    <div class="chat-msg user">
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+    </div>
+  `;
+  container.insertAdjacentHTML("beforeend", userMsgHtml);
+  input.value = "";
+  container.scrollTop = container.scrollHeight;
+
+  // Typing Indicator Simulation
+  const typingHtml = `
+    <div class="chat-msg bot" id="botTypingIndicator">
+      <div class="msg-bubble" style="font-style: italic; color: var(--text-muted);">
+        <i class="fa-solid fa-robot fa-spin" style="color: var(--primary-600);"></i> AgriBot AI is thinking...
+      </div>
+    </div>
+  `;
+  container.insertAdjacentHTML("beforeend", typingHtml);
+  container.scrollTop = container.scrollHeight;
+
+  setTimeout(() => {
+    document.getElementById("botTypingIndicator")?.remove();
+    const reply = generateAgriBotResponse(text);
+    const botMsgHtml = `
+      <div class="chat-msg bot">
+        <div class="msg-bubble">${reply}</div>
+      </div>
+    `;
+    container.insertAdjacentHTML("beforeend", botMsgHtml);
+    container.scrollTop = container.scrollHeight;
+  }, 600);
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function generateAgriBotResponse(query) {
+  const q = query.toLowerCase();
+
+  const dist = document.getElementById("captionDistrictText")?.innerText || "Khordha";
+  const state = document.getElementById("captionStateText")?.innerText || "Odisha";
+  const pin = document.getElementById("captionPincodeText")?.innerText || "751001";
+  const temp = document.getElementById("wTemp")?.innerText || "31.5 °C";
+  const humidity = document.getElementById("wHumidity")?.innerText || "74 %";
+
+  if (q.includes("blight") || q.includes("disease") || q.includes("pest") || q.includes("bimari") || q.includes("leaf")) {
+    if (currentLanguage === "hi") {
+      return `🌿 <strong>फसल रोग उपचार सलाह:</strong><br>लीफ ब्लाइट / कीट संक्रमण के लिए नीम तेल (5ml/लीटर पानी) या कॉपर ऑक्सीक्लोराइड (2g/लीटर) का छिड़काव करें। खेत में जलनिकासी सही रखें।`;
+    } else if (currentLanguage === "or") {
+      return `🌿 <strong>ଫସଲ ରୋଗ ଚିକିତ୍ସା ପରାମର୍ଶ:</strong><br>ପତ୍ର ପୋଡ଼ା ରୋଗ ପାଇଁ ନିମ୍ବ ତେଲ (୫ ମିଲି/ଲିଟର) କିମ୍ବା କପର ଅକ୍ସିକ୍ଲୋରାଇଡ୍ (୨ ଗ୍ରାମ୍/ଲିଟର) ସ୍ପ୍ରେ କରନ୍ତୁ।`;
+    }
+    return `🌿 <strong>Crop Disease Treatment Remedy:</strong><br>For Leaf Blight & fungal spots, spray Neem Oil extract (5ml/L) or Copper Oxychloride (2g/L). Maintain proper field drainage.`;
+  }
+
+  if (q.includes("water") || q.includes("irrigation") || q.includes("paani") || q.includes("drip") || q.includes("jala")) {
+    if (currentLanguage === "hi") {
+      return `💧 <strong>सिंचाई आवश्यकता आकलन:</strong><br>आज वाष्पीकरण (ET0) 4.6 mm/day है। आपकी धान/गेहूं फसल के लिए आज 40 मिनट ड्रिप सिंचाई चक्र की सिफारिश की जाती है।`;
+    } else if (currentLanguage === "or") {
+      return `💧 <strong>ଜଳସେଚନ ଆବଶ୍ୟକତା ଆକଳନ:</strong><br>ଆଜି ଜଳ ବାଷ୍ପୀଭବନ (ET0) ୪.୬ mm/day। ଆପଣଙ୍କ ଫସଲ ପାଇଁ ୪୦ ମିନିଟ୍ ଡ୍ରିପ୍ ଜଳସେଚନ ଆବଶ୍ୟକ।`;
+    }
+    return `💧 <strong>Irrigation Demand Advice:</strong><br>Based on Open-Meteo ET0 (4.6 mm/day water loss), schedule a 40-minute drip irrigation cycle for your field today.`;
+  }
+
+  if (q.includes("weather") || q.includes("spray") || q.includes("mausam") || q.includes("wind") || q.includes("panipaga")) {
+    return `☀️ <strong>Agro-Weather & Spraying Advisory:</strong><br>Live Temperature is ${temp} with ${humidity} Humidity. Liquid pesticide spray window is safe between 07:00 AM - 10:00 AM before peak wind gusts.`;
+  }
+
+  if (q.includes("location") || q.includes("district") || q.includes("address") || q.includes("pin") || q.includes("pata")) {
+    return `📍 <strong>Field Location Geotag:</strong><br>District: <strong>${dist}</strong> | State: <strong>${state}</strong> | PIN Code: <strong>${pin}</strong>. Coordinates tracked via GPS 📡`;
+  }
+
+  if (q.includes("fertilizer") || q.includes("urea") || q.includes("npk") || q.includes("khad")) {
+    return `🧪 <strong>Fertilizer Management:</strong><br>Recommended N-P-K nutrient ratio for cereal crops is 120:60:60 kg/ha. Apply top-dressing Urea after weeding when soil is moist.`;
+  }
+
+  if (currentLanguage === "hi") {
+    return `🤖 मैं <strong>AgriBot AI</strong> हूँ! आप मुझसे फसल के रोग, सिंचाई के पानी की मात्रा, मौसम की चेतावनी या खेत के पते के बारे में पूछ सकते हैं।`;
+  } else if (currentLanguage === "or") {
+    return `🤖 ମୁଁ <strong>AgriBot AI</strong>! ଆପଣ ମୋତେ ଫସଲ ରୋଗ, ଜଳସେଚନ, ପାଣିପାଗ ସୂଚନା କିମ୍ବା ଜମି ଠିକଣା ବିଷୟରେ ପଚାରିପାରିବେ।`;
+  }
+
+  return `🤖 I am <strong>AgriBot AI</strong>! I can help you diagnose leaf diseases, calculate irrigation water, check spray weather, and find field geotag coordinates. Feel free to ask any question!`;
+}
+

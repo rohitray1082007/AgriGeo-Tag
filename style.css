@@ -307,6 +307,27 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(245, 158, 11, 0.4);
 }
 
+/* Navbar Live GPS Status Pill */
+.gps-navbar-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #10b981;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+[data-theme="dark"] .gps-navbar-pill {
+  background: rgba(16, 185, 129, 0.15);
+  color: #a7f3d0;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
 .user-profile-pill {
   display: flex;
   align-items: center;

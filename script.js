@@ -890,7 +890,100 @@ function switchTab(tabId) {
   }
 }
 
-// --- 7. GPS & Reverse Geocoding ---
+// --- 7. GPS & Reverse Geocoding Engine ---
+let liveGpsWatchId = null;
+let isLiveGpsTracking = false;
+
+function toggleLiveGpsTracking() {
+  if (isLiveGpsTracking) {
+    stopLiveGpsTracking();
+  } else {
+    startLiveGpsTracking();
+  }
+}
+
+function startLiveGpsTracking() {
+  if (!navigator.geolocation) {
+    alert("Geolocation API is not supported by your browser.");
+    return;
+  }
+
+  isLiveGpsTracking = true;
+  updateGpsUiState(true);
+  showToast("📡 Live GPS Tracking Activated! Updating location in real-time as you move.");
+
+  liveGpsWatchId = navigator.geolocation.watchPosition(
+    async (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+      const accuracy = position.coords.accuracy || 4;
+      const speedMs = position.coords.speed || 0;
+      const speedKmh = (speedMs * 3.6).toFixed(1);
+
+      document.getElementById("latInput").value = lat;
+      document.getElementById("lngInput").value = lng;
+
+      const coordsDisplay = document.getElementById("coordsDisplay");
+      if (coordsDisplay) coordsDisplay.innerHTML = `Latitude: <strong>${lat.toFixed(5)}</strong> | Longitude: <strong>${lng.toFixed(5)}</strong>`;
+
+      const accEl = document.getElementById("liveGpsAccuracy");
+      const speedEl = document.getElementById("liveGpsSpeed");
+      const navAccEl = document.getElementById("navGpsAccuracyText");
+
+      if (accEl) accEl.innerText = `± ${accuracy.toFixed(1)}m`;
+      if (speedEl) speedEl.innerText = `${speedKmh} km/h`;
+      if (navAccEl) navAccEl.innerText = `± ${accuracy.toFixed(1)}m`;
+
+      const geoDetails = await reverseGeocodeDetails(lat, lng);
+      const addressDisplay = document.getElementById("addressDisplay");
+      if (addressDisplay) addressDisplay.innerHTML = `<i class="fa-solid fa-earth-asia"></i> <strong>Live Moving Spot:</strong> ${geoDetails.exactAddress}`;
+
+      updatePhotoWrittenLocationCaption(lat, lng, geoDetails);
+      updatePhotoMiniMap(lat, lng, geoDetails.exactAddress);
+      fetchWeather(lat, lng, geoDetails.exactAddress);
+
+      if (map) {
+        map.setView([lat, lng], 16);
+      }
+    },
+    (err) => {
+      console.warn("Live GPS Watch Warning", err);
+      showToast("⚠️ Live GPS signal weak. Stand in an open field view.");
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 1000,
+      timeout: 10000
+    }
+  );
+}
+
+function stopLiveGpsTracking() {
+  if (liveGpsWatchId !== null) {
+    navigator.geolocation.clearWatch(liveGpsWatchId);
+    liveGpsWatchId = null;
+  }
+  isLiveGpsTracking = false;
+  updateGpsUiState(false);
+  showToast("📡 Live GPS Continuous Tracking Paused.");
+}
+
+function updateGpsUiState(active) {
+  const toggleBtnText = document.getElementById("toggleGpsBtnText");
+  const navStatus = document.getElementById("navGpsStatusText");
+  const navIcon = document.getElementById("navGpsIcon");
+
+  if (active) {
+    if (toggleBtnText) toggleBtnText.innerText = "⏸️ Stop Live GPS Tracking";
+    if (navStatus) navStatus.innerText = "📡 Live GPS: TRACKING";
+    if (navIcon) navIcon.className = "fa-solid fa-satellite-dish fa-spin";
+  } else {
+    if (toggleBtnText) toggleBtnText.innerText = "📡 Start Continuous Live GPS Tracking";
+    if (navStatus) navStatus.innerText = "📡 Live GPS: Ready";
+    if (navIcon) navIcon.className = "fa-solid fa-satellite-dish";
+  }
+}
+
 function getGpsLocation() {
   const btn = document.getElementById("getGpsBtn");
   const coordsDisplay = document.getElementById("coordsDisplay");
@@ -1182,6 +1275,8 @@ function getStatusColor(status) {
 // --- 9. Photo Upload, EXIF Extraction & AI Classification ---
 function bindFormEvents() {
   document.getElementById("getGpsBtn")?.addEventListener("click", getGpsLocation);
+  document.getElementById("toggleLiveGpsBtn")?.addEventListener("click", toggleLiveGpsTracking);
+  document.getElementById("topNavGpsWidget")?.addEventListener("click", toggleLiveGpsTracking);
   document.getElementById("pickOnMapBtn")?.addEventListener("click", () => switchTab("tab-map"));
 
   document.getElementById("cropStatus")?.addEventListener("change", updateAiAssessment);

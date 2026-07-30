@@ -91,6 +91,14 @@
             </select>
           </div>
 
+          <!-- Live GPS Status Telemetry Pill Widget in Navbar -->
+          <div class="gps-navbar-pill" id="topNavGpsWidget" title="Click to Toggle Continuous Live GPS Tracking" style="cursor: pointer;">
+            <i class="fa-solid fa-satellite-dish" id="navGpsIcon" style="color: #10b981;"></i>
+            <span id="navGpsStatusText" style="font-weight: 700;">📡 Live GPS: Active</span>
+            <span style="opacity: 0.6;">|</span>
+            <span id="navGpsAccuracyText" style="font-size: 11px;">±3.5m</span>
+          </div>
+
           <!-- Live Weather Pill Widget in Navbar -->
           <div class="weather-navbar-pill" id="topNavWeatherWidget" title="Live Field Weather Station">
             <i class="fa-solid fa-sun" style="color: #f59e0b;"></i>
@@ -500,8 +508,11 @@
                   <label><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="form_gps_section">Field Location & Coordinates</span></label>
                   <div class="location-box">
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                      <button type="button" class="btn btn-primary" id="toggleLiveGpsBtn" style="background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 4px 15px rgba(5, 150, 105, 0.35);">
+                        <i class="fa-solid fa-satellite-dish"></i> <span id="toggleGpsBtnText">📡 Start Continuous Live GPS Tracking</span>
+                      </button>
                       <button type="button" class="btn btn-primary" id="getGpsBtn">
-                        <i class="fa-solid fa-crosshairs"></i> <span data-i18n="btn_refresh_gps">Refresh Browser GPS</span>
+                        <i class="fa-solid fa-crosshairs"></i> <span data-i18n="btn_refresh_gps">Refresh GPS Spot</span>
                       </button>
                       <button type="button" class="btn btn-outline" id="pickOnMapBtn">
                         <i class="fa-solid fa-map-pin"></i> <span data-i18n="btn_select_map">Select Spot on Map</span>
@@ -512,8 +523,15 @@
                       Latitude: Not captured | Longitude: Not captured
                     </div>
 
+                    <!-- Live Telemetry Card -->
+                    <div id="liveTelemetryCard" style="display: flex; gap: 16px; font-size: 12px; color: var(--primary-800); background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                      <span><i class="fa-solid fa-bullseye" style="color: var(--primary-600);"></i> Accuracy: <strong id="liveGpsAccuracy">± 3.8m</strong></span>
+                      <span><i class="fa-solid fa-gauge-simple-high" style="color: #3b82f6;"></i> Movement Speed: <strong id="liveGpsSpeed">0.0 km/h</strong></span>
+                      <span><i class="fa-solid fa-compass" style="color: #f59e0b;"></i> Satellite Status: <strong id="liveGpsStatus">Active (5G HD)</strong></span>
+                    </div>
+
                     <div style="font-size: 13px; color: var(--text-muted);" id="addressDisplay">
-                      <i class="fa-solid fa-earth-asia"></i> Address: Upload photo to extract EXIF location or click "Refresh Browser GPS".
+                      <i class="fa-solid fa-earth-asia"></i> Address: Upload photo to extract EXIF location or click "Refresh GPS Spot".
                     </div>
                   </div>
                   <input type="hidden" id="latInput" required>

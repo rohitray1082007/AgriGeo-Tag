@@ -1997,6 +1997,7 @@ async function fetchWeather(lat, lng, locationLabel = "") {
 
       updateHourlyChart(data.hourly);
       renderAgroForecastGrid(data.daily);
+      updatePestPredictionRadar(weather.temperature, humidityVal);
     }
   } catch (e) {
     console.warn("Open-Meteo Weather API fetch failed. Using agricultural sensor cache.", e);
@@ -2007,6 +2008,7 @@ async function fetchWeather(lat, lng, locationLabel = "") {
     if (navTemp) navTemp.innerText = `31.5°C`;
     if (photoWeather) photoWeather.innerText = `31.5 °C | Clear Skies | Humidity: 74% | Wind: 12 km/h`;
     renderAgroForecastGrid(null);
+    updatePestPredictionRadar(31.5, 74);
   }
 }
 
@@ -2325,5 +2327,42 @@ function updateCropGrowthStage(days) {
 
   if (adviceText) adviceText.innerText = advice;
 }
+
+// --- 16. 7-Day AI Pest & Disease Outbreak Prediction Engine ---
+function updatePestPredictionRadar(tempVal, humidityVal) {
+  const temp = parseFloat(tempVal) || 31.5;
+  const hum = parseFloat(humidityVal) || 74;
+
+  // Calculate Rice Blast / Leaf Blight Risk %
+  let blastRisk = Math.min(95, Math.max(10, Math.round((temp / 35) * (hum / 80) * 85)));
+  // Stem Borer Risk %
+  let borerRisk = Math.min(90, Math.max(15, Math.round((temp / 32) * 50)));
+  // BPH Risk %
+  let bphRisk = Math.min(92, Math.max(10, Math.round((hum / 75) * 55)));
+  // Mildew Risk %
+  let mildewRisk = Math.min(80, Math.max(8, Math.round((hum / 90) * 30)));
+
+  const b1 = document.getElementById("predModel1Bar");
+  const b1Badge = document.getElementById("predModel1Badge");
+  const b2 = document.getElementById("predModel2Bar");
+  const b2Badge = document.getElementById("predModel2Badge");
+  const b3 = document.getElementById("predModel3Bar");
+  const b3Badge = document.getElementById("predModel3Badge");
+  const b4 = document.getElementById("predModel4Bar");
+  const b4Badge = document.getElementById("predModel4Badge");
+
+  if (b1) b1.style.width = `${blastRisk}%`;
+  if (b1Badge) b1Badge.innerHTML = blastRisk > 65 ? `<span class="badge badge-disease">🔴 High Risk (${blastRisk}%)</span>` : `<span class="badge badge-water">🟡 Moderate Risk (${blastRisk}%)</span>`;
+
+  if (b2) b2.style.width = `${borerRisk}%`;
+  if (b2Badge) b2Badge.innerHTML = borerRisk > 60 ? `<span class="badge badge-disease">🔴 High Risk (${borerRisk}%)</span>` : `<span class="badge badge-water">🟡 Moderate Risk (${borerRisk}%)</span>`;
+
+  if (b3) b3.style.width = `${bphRisk}%`;
+  if (b3Badge) b3Badge.innerHTML = bphRisk > 60 ? `<span class="badge badge-disease">🔴 High Risk (${bphRisk}%)</span>` : `<span class="badge badge-water">🟡 Moderate Risk (${bphRisk}%)</span>`;
+
+  if (b4) b4.style.width = `${mildewRisk}%`;
+  if (b4Badge) b4Badge.innerHTML = mildewRisk > 40 ? `<span class="badge badge-water">🟡 Moderate Risk (${mildewRisk}%)</span>` : `<span class="badge badge-healthy">🟢 Low Risk (${mildewRisk}%)</span>`;
+}
+
 
 

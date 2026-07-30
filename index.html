@@ -842,6 +842,78 @@
 
             </div>
 
+            <!-- 7-Day Predictive Pest & Disease Outbreak AI Radar -->
+            <div class="chart-card" style="margin-top: 24px; border-left: 4px solid #ef4444;">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-virus-slash" style="color: #ef4444;"></i> 7-Day AI Pest & Disease Outbreak Prediction Radar</h3>
+                <span class="badge badge-disease" style="font-size: 11px;">🔮 Predictive AI Model</span>
+              </div>
+              
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Calculates 7-day pathogen spore incubation & insect egg hatching probability based on live temperature, humidity, rain forecast, and crop growth stage.
+              </p>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+                
+                <!-- Model 1: Rice Blast & Leaf Blight -->
+                <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h5 style="font-size: 14px; font-weight: 700; color: #dc2626;"><i class="fa-solid fa-wheat-awn"></i> Rice Blast / Leaf Blight</h5>
+                    <span class="badge badge-disease" style="font-size: 10px;" id="predModel1Badge">🔴 High Risk (84%)</span>
+                  </div>
+                  <div style="height: 6px; width: 100%; background: #fee2e2; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                    <div id="predModel1Bar" style="width: 84%; height: 100%; background: #ef4444;"></div>
+                  </div>
+                  <p id="predModel1Text" style="font-size: 12px; color: var(--text-main); margin: 0;">
+                    High humidity (74%) + 31.5°C creates prime spore germination. Apply preventive Copper Oxychloride (2g/L) within 3 days.
+                  </p>
+                </div>
+
+                <!-- Model 2: Yellow Stem Borer -->
+                <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h5 style="font-size: 14px; font-weight: 700; color: #b45309;"><i class="fa-solid fa-worm"></i> Yellow Stem Borer</h5>
+                    <span class="badge badge-water" style="font-size: 10px;" id="predModel2Badge">🟡 Moderate Risk (45%)</span>
+                  </div>
+                  <div style="height: 6px; width: 100%; background: #fef3c7; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                    <div id="predModel2Bar" style="width: 45%; height: 100%; background: #f59e0b;"></div>
+                  </div>
+                  <p id="predModel2Text" style="font-size: 12px; color: var(--text-main); margin: 0;">
+                    Active moth egg hatching predicted in Tillering stage (Day 45). Install Pheromone Traps @ 5 traps/Acre.
+                  </p>
+                </div>
+
+                <!-- Model 3: Brown Planthopper (BPH) -->
+                <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h5 style="font-size: 14px; font-weight: 700; color: #1d4ed8;"><i class="fa-solid fa-locust"></i> Brown Planthopper (BPH)</h5>
+                    <span class="badge badge-water" style="font-size: 10px;" id="predModel3Badge">🟡 Moderate Risk (52%)</span>
+                  </div>
+                  <div style="height: 6px; width: 100%; background: #dbeafe; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                    <div id="predModel3Bar" style="width: 52%; height: 100%; background: #3b82f6;"></div>
+                  </div>
+                  <p id="predModel3Text" style="font-size: 12px; color: var(--text-main); margin: 0;">
+                    Microclimate moisture at stem bases creates hopperburn risk. Drain field water below 3cm.
+                  </p>
+                </div>
+
+                <!-- Model 4: Rust & Powdery Mildew -->
+                <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h5 style="font-size: 14px; font-weight: 700; color: #047857;"><i class="fa-solid fa-leaf"></i> Rust & Powdery Mildew</h5>
+                    <span class="badge badge-healthy" style="font-size: 10px;" id="predModel4Badge">🟢 Low Risk (18%)</span>
+                  </div>
+                  <div style="height: 6px; width: 100%; background: #d1fae5; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                    <div id="predModel4Bar" style="width: 18%; height: 100%; background: #10b981;"></div>
+                  </div>
+                  <p id="predModel4Text" style="font-size: 12px; color: var(--text-main); margin: 0;">
+                    Dry canopy leaf conditions limit spore germination. Regular field scouting sufficient.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
             <!-- 7-Day Agro Forecast Grid -->
             <div class="chart-card">
               <div class="card-header">

@@ -282,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initVoiceDictation();
   initChatbot();
   initCropGrowthTimeline();
+  initAiScannerModal();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -2363,6 +2364,87 @@ function updatePestPredictionRadar(tempVal, humidityVal) {
   if (b4) b4.style.width = `${mildewRisk}%`;
   if (b4Badge) b4Badge.innerHTML = mildewRisk > 40 ? `<span class="badge badge-water">🟡 Moderate Risk (${mildewRisk}%)</span>` : `<span class="badge badge-healthy">🟢 Low Risk (${mildewRisk}%)</span>`;
 }
+
+// --- 17. Dedicated AI Crop Disease Scanner Modal Engine ---
+function initAiScannerModal() {
+  const launchBtn = document.getElementById("topNavAiScannerBtn");
+  const modal = document.getElementById("aiCropDiseaseScannerModal");
+  const closeBtn = document.getElementById("closeAiScannerModalBtn");
+  const footerCloseBtn = document.getElementById("closeAiScannerFooterBtn");
+  const fileInput = document.getElementById("aiModalFileInput");
+  const transferBtn = document.getElementById("transferAiToFormBtn");
+
+  if (launchBtn && modal) {
+    launchBtn.addEventListener("click", () => modal.classList.add("active"));
+  }
+
+  if (closeBtn && modal) closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+  if (footerCloseBtn && modal) footerCloseBtn.addEventListener("click", () => modal.classList.remove("active"));
+
+  if (fileInput) {
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files ? e.target.files[0] : null;
+      if (file) processModalLeafScan(file);
+    });
+  }
+
+  const dropZone = document.getElementById("aiModalDropZone");
+  if (dropZone) {
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "#10b981";
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.style.borderColor = "#8b5cf6");
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "#8b5cf6";
+      const file = e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+      if (file) processModalLeafScan(file);
+    });
+  }
+
+  if (transferBtn) {
+    transferBtn.addEventListener("click", () => {
+      switchTab("tab-tag");
+      if (modal) modal.classList.remove("active");
+      showToast("📋 AI Disease Diagnostic Report transferred to main form!");
+    });
+  }
+}
+
+function processModalLeafScan(file) {
+  const dropZone = document.getElementById("aiModalDropZone");
+  const scanBox = document.getElementById("aiModalScanningBox");
+  const scanImg = document.getElementById("aiModalScanImg");
+  const resultCard = document.getElementById("aiModalResultCard");
+  const transferBtn = document.getElementById("transferAiToFormBtn");
+
+  if (dropZone) dropZone.style.display = "none";
+  if (scanBox) scanBox.style.display = "block";
+  if (resultCard) resultCard.style.display = "none";
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    if (scanImg) scanImg.src = e.target.result;
+
+    setTimeout(() => {
+      if (scanBox) scanBox.style.display = "none";
+      if (resultCard) resultCard.style.display = "block";
+      if (transferBtn) transferBtn.style.display = "inline-flex";
+
+      // Also trigger main form scanner simulation
+      const mainInput = document.getElementById("imageFileInput");
+      if (mainInput) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        mainInput.files = dt.files;
+        handleFileUploadWithExifAndAi({ target: { files: [file] } });
+      }
+    }, 1500);
+  };
+  reader.readAsDataURL(file);
+}
+
 
 
 

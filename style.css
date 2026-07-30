@@ -1353,3 +1353,9 @@ input:focus, select:focus, textarea:focus {
   font-size: 13px;
   border-radius: var(--radius-md);
 }
+
+/* Holographic Laser Scan Animation for AI Disease Scanner */
+@keyframes laserScan {
+  0% { top: 0%; }
+  100% { top: 95%; }
+}

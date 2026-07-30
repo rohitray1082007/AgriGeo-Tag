@@ -172,6 +172,17 @@
           <button class="icon-btn" onclick="document.getElementById('dispatchAlertBanner').style.display='none'" style="background: transparent; border: none; color: white;"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
+        <!-- Local Server Connection Helper Banner -->
+        <div id="fileProtocolNoticeBanner" style="display: none; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: var(--radius-md); padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-info fa-lg" style="color: #fde047;"></i>
+            <span style="font-size: 13px;">
+              <strong>Server Active:</strong> For live camera streaming & real-time satellite GPS tracking, open via local server: <a href="http://localhost:8080" style="color: #fef08a; text-decoration: underline; font-weight: 700; margin-left: 4px;">http://localhost:8080</a>
+            </span>
+          </div>
+          <button onclick="document.getElementById('fileProtocolNoticeBanner').style.display='none'" style="background: transparent; border: none; color: white; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <!-- ==================== TAB 1: DASHBOARD ==================== -->
         <section id="tab-dashboard" class="tab-content active">
           <!-- KPI Summary Cards -->

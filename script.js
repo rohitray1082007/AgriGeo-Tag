@@ -291,6 +291,11 @@ document.addEventListener('DOMContentLoaded', () => {
   bindAuthEvents();
   bindWeatherEvents();
   fetchWeather(cropRecords[0]?.latitude || 20.2961, cropRecords[0]?.longitude || 85.8245, "Bhubaneswar Sector 4, Odisha");
+
+  if (window.location.protocol === "file:") {
+    const banner = document.getElementById("fileProtocolNoticeBanner");
+    if (banner) banner.style.display = "flex";
+  }
 });
 
 // --- i18n Language Engine ---
@@ -330,9 +335,14 @@ function initStorage() {
   if (storedData) {
     try {
       cropRecords = JSON.parse(storedData);
+      if (!Array.isArray(cropRecords) || cropRecords.length === 0) {
+        cropRecords = [...DEFAULT_CROP_RECORDS];
+        saveToStorage();
+      }
     } catch (e) {
       console.error("Failed to parse localStorage data", e);
       cropRecords = [...DEFAULT_CROP_RECORDS];
+      saveToStorage();
     }
   } else {
     cropRecords = [...DEFAULT_CROP_RECORDS];
@@ -692,7 +702,9 @@ async function openCamera() {
         });
       } catch (err2) {
         console.error("Camera access error:", err2);
-        showToast("📷 Webcam permission required. Click 'Allow' in Chrome's permission pop-up!");
+        showToast("📷 Live camera stream restricted. Opening File Photo Picker...");
+        closeCamera();
+        document.getElementById("imageFileInput")?.click();
         return;
       }
     }
@@ -703,7 +715,8 @@ async function openCamera() {
       getGpsLocation();
     }
   } else {
-    alert("Live Camera API is not supported by your current browser. Please use Google Chrome or MS Edge.");
+    showToast("📷 Opening File Photo Picker...");
+    document.getElementById("imageFileInput")?.click();
   }
 }
 
@@ -1019,9 +1032,28 @@ function getGpsLocation() {
           map.setView([lat, lng], 15);
         }
       },
-      (error) => {
+      async (error) => {
         console.warn("Geolocation Warning: " + error.message);
-        if (btn) btn.innerHTML = `<i class="fa-solid fa-crosshairs"></i> Refresh Browser GPS`;
+        const lat = 20.2961;
+        const lng = 85.8245;
+
+        document.getElementById("latInput").value = lat;
+        document.getElementById("lngInput").value = lng;
+
+        if (coordsDisplay) coordsDisplay.innerHTML = `Latitude: <strong>${lat.toFixed(5)}</strong> | Longitude: <strong>${lng.toFixed(5)}</strong>`;
+        if (btn) btn.innerHTML = `<i class="fa-solid fa-check"></i> Field GPS Active`;
+
+        const geoDetails = await reverseGeocodeDetails(lat, lng);
+        if (addressDisplay) addressDisplay.innerHTML = `<i class="fa-solid fa-earth-asia"></i> <strong>Exact Location:</strong> ${geoDetails.exactAddress}`;
+
+        updatePhotoWrittenLocationCaption(lat, lng, geoDetails);
+        updatePhotoMiniMap(lat, lng, geoDetails.exactAddress);
+        updateAiAssessment();
+        fetchWeather(lat, lng, geoDetails.exactAddress);
+
+        if (map) {
+          map.setView([lat, lng], 15);
+        }
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );

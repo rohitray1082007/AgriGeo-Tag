@@ -291,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPestDoctor();
   initSoilScanner();
   initBusinessModule();
+  initSecurityModule();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -609,8 +610,9 @@ function handleLoginSubmit(e) {
   renderAuthUI();
   closeAuthModal();
 
+  recordSecurityLoginLog(currentUser);
   dispatchNotificationAlert(identifier, currentUser.name, "LOGIN");
-  showToast(`🔓 Welcome back, ${currentUser.name}! Notification alert sent to ${identifier}.`);
+  showToast(`🔓 Welcome back, ${currentUser.name}! Device security audit logged.`);
 }
 
 function handleRegisterSubmit(e) {
@@ -636,8 +638,9 @@ function handleRegisterSubmit(e) {
   renderAuthUI();
   closeAuthModal();
 
+  recordSecurityLoginLog(currentUser);
   dispatchNotificationAlert(identifier, currentUser.name, "REGISTER");
-  showToast(`🎉 Registration successful! Welcome ${currentUser.name}. Alert sent to ${identifier}.`);
+  showToast(`🎉 Registration successful! Welcome ${currentUser.name}. Device fingerprint registered.`);
 }
 
 function handleLogout() {
@@ -3582,6 +3585,288 @@ function scrollToBusinessSection(sectionId) {
     el.scrollIntoView({ behavior: 'smooth' });
   }
 }
+
+/* ==========================================================================
+   Multi-Device Login Audit & Security Monitor Module
+   ========================================================================== */
+
+let securityLoginLogs = JSON.parse(localStorage.getItem("agriSecurityLoginLogs")) || [...DEFAULT_SECURITY_LOGS];
+
+function getDeviceFingerprint() {
+  const ua = navigator.userAgent || "";
+  let deviceType = "Desktop PC";
+  let os = "Windows 11 OS";
+  let browser = "Google Chrome 127";
+
+  if (/mobile/i.test(ua)) deviceType = "Mobile Smartphone";
+  else if (/tablet|ipad/i.test(ua)) deviceType = "Tablet Device";
+
+  if (/windows/i.test(ua)) os = "Windows 11 OS";
+  else if (/macintosh|mac os x/i.test(ua)) os = "macOS Sequoia";
+  else if (/android/i.test(ua)) os = "Android OS (Android 14)";
+  else if (/iphone|ipad|ipod/i.test(ua)) os = "Apple iOS 17.5";
+
+  if (/chrome|crios/i.test(ua)) browser = "Google Chrome 127";
+  else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = "Apple Safari 17.4";
+  else if (/firefox|fxios/i.test(ua)) browser = "Mozilla Firefox 128";
+  else if (/edg/i.test(ua)) browser = "Microsoft Edge 127";
+
+  return {
+    deviceType,
+    os,
+    browser,
+    deviceFull: `${deviceType} (${os})`,
+    ipAddress: "192.168.1.104",
+    locationName: "Bhubaneswar Sector 4, Odisha",
+    fingerprintKey: `${deviceType}-${os}-${browser}`
+  };
+}
+
+function initSecurityModule() {
+  renderSecurityTab();
+
+  // Navigation handlers
+  document.getElementById("topNavSecurityBtn")?.addEventListener("click", () => {
+    switchTab("tab-security");
+  });
+
+  document.getElementById("refreshSecurityLogsBtn")?.addEventListener("click", () => {
+    renderSecurityTab();
+    showToast("🔄 Security audit & device login records refreshed.");
+  });
+
+  document.getElementById("secFilterUser")?.addEventListener("change", renderSecurityTab);
+
+  document.getElementById("simDiffDeviceLoginBtn")?.addEventListener("click", () => {
+    simulateUnauthorizedDeviceLogin();
+  });
+
+  document.getElementById("revokeDeviceSessionBtn")?.addEventListener("click", revokeOtherSessionsAndAlert);
+}
+
+function recordSecurityLoginLog(user, isSimulated = false, customDevice = null) {
+  const currentFp = customDevice || getDeviceFingerprint();
+  const userIdentifier = user.identifier || "9876543210";
+  
+  // Find previous logins for this account identifier
+  const userPreviousLogins = securityLoginLogs.filter(l => l.identifier === userIdentifier);
+  
+  let status = "PRIMARY_TRUSTED";
+  let alertSent = false;
+  let details = `🟢 Verified device login from ${currentFp.deviceFull}.`;
+
+  // If there are previous logins and the new login is from a different device fingerprint or simulated
+  if (isSimulated || (userPreviousLogins.length > 0 && userPreviousLogins.some(l => l.deviceType !== currentFp.deviceType || l.os !== currentFp.os))) {
+    status = "SUSPICIOUS_NEW_DEVICE";
+    alertSent = true;
+    details = `🚨 Multi-Device Alert! Account accessed from a DIFFERENT device (${currentFp.deviceFull}) while previous session was active in ${currentFp.locationName}.`;
+  }
+
+  const newLog = {
+    id: "sec-" + Date.now(),
+    identifier: userIdentifier,
+    userName: user.name,
+    role: user.role || "User Account",
+    deviceType: currentFp.deviceType,
+    os: currentFp.os,
+    browser: currentFp.browser,
+    ipAddress: currentFp.ipAddress,
+    locationName: currentFp.locationName,
+    timestamp: new Date().toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }),
+    status,
+    alertSent,
+    isCurrentSession: !isSimulated,
+    details
+  };
+
+  // Mark other sessions for this user as not current
+  if (!isSimulated) {
+    securityLoginLogs.forEach(l => {
+      if (l.identifier === userIdentifier) l.isCurrentSession = false;
+    });
+  }
+
+  securityLoginLogs.unshift(newLog);
+  localStorage.setItem("agriSecurityLoginLogs", JSON.stringify(securityLoginLogs));
+
+  if (status === "SUSPICIOUS_NEW_DEVICE") {
+    showSuspiciousLoginAlert(newLog);
+  }
+
+  renderSecurityTab();
+  return newLog;
+}
+
+function showSuspiciousLoginAlert(log) {
+  const banner = document.getElementById("suspiciousLoginAlertBanner");
+  const alertUser = document.getElementById("alertUserName");
+  const alertText = document.getElementById("suspiciousAlertText");
+
+  if (banner && alertUser && alertText) {
+    alertUser.innerText = `${log.userName} (${log.identifier})`;
+    alertText.innerHTML = `Someone logged into account <strong>${log.userName}</strong> from a DIFFERENT device (<strong>${log.deviceType} / ${log.os} / IP: ${log.ipAddress}</strong>) at ${log.timestamp}! SMS security notice dispatched.`;
+    banner.style.display = "block";
+  }
+
+  dispatchNotificationAlert(log.identifier, log.userName, "SUSPICIOUS_MULTI_DEVICE");
+}
+
+function renderSecurityTab() {
+  const tbody = document.getElementById("securityAuditLogTbody");
+  if (!tbody) return;
+
+  const currentFp = getDeviceFingerprint();
+
+  // Update KPIs
+  const total = securityLoginLogs.length;
+  const trusted = securityLoginLogs.filter(l => l.status === "PRIMARY_TRUSTED").length;
+  const suspicious = securityLoginLogs.filter(l => l.status === "SUSPICIOUS_NEW_DEVICE").length;
+
+  document.getElementById("secTotalLogins").innerText = total;
+  document.getElementById("secTrustedDevices").innerText = trusted;
+  document.getElementById("secSuspiciousLogins").innerText = suspicious;
+  document.getElementById("secActiveFingerprint").innerText = currentFp.deviceType;
+
+  // Update Current Device Metadata Card
+  if (currentUser) {
+    document.getElementById("curDevUser").innerText = `${currentUser.name} (${currentUser.identifier})`;
+  } else {
+    document.getElementById("curDevUser").innerText = "Guest User (Not logged in)";
+  }
+  document.getElementById("curDevOS").innerText = `${currentFp.os} (${currentFp.deviceType})`;
+  document.getElementById("curDevBrowser").innerText = currentFp.browser;
+  document.getElementById("curDevIP").innerText = `${currentFp.ipAddress} (${currentFp.locationName})`;
+
+  // Filter logs
+  const filterVal = document.getElementById("secFilterUser")?.value || "ALL";
+  let logsToRender = [...securityLoginLogs];
+
+  if (filterVal === "CURRENT" && currentUser) {
+    logsToRender = logsToRender.filter(l => l.identifier === currentUser.identifier);
+  } else if (filterVal === "SUSPICIOUS") {
+    logsToRender = logsToRender.filter(l => l.status === "SUSPICIOUS_NEW_DEVICE");
+  }
+
+  if (logsToRender.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">No security login records match the selected filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = logsToRender.map(l => {
+    const isSuspicious = l.status === "SUSPICIOUS_NEW_DEVICE";
+    return `
+      <tr style="${isSuspicious ? 'background: rgba(239, 68, 68, 0.05);' : ''}">
+        <td>
+          <div style="font-weight: 700; color: var(--text-main);">${l.userName}</div>
+          <span style="font-size: 11px; color: var(--text-muted);">${l.identifier} • ${l.role}</span>
+        </td>
+        <td>
+          <div style="font-size: 13px; font-weight: 600;"><i class="fa-solid ${l.deviceType.includes('Mobile') ? 'fa-mobile-screen' : l.deviceType.includes('Tablet') ? 'fa-tablet-screen-button' : 'fa-desktop'}" style="color: var(--primary-600);"></i> ${l.deviceType}</div>
+          <span style="font-size: 11px; color: var(--text-muted);">${l.os} • ${l.browser}</span>
+        </td>
+        <td>
+          <div style="font-weight: 700; color: var(--primary-700);">${l.ipAddress}</div>
+          <span style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-location-dot" style="color: #f59e0b;"></i> ${l.locationName}</span>
+        </td>
+        <td style="font-size: 12px; white-space: nowrap;">
+          <i class="fa-regular fa-clock" style="color: var(--text-muted);"></i> ${l.timestamp}
+          ${l.isCurrentSession ? '<br><span class="badge badge-healthy" style="font-size: 9px; padding: 2px 6px;">Active Current Session</span>' : ''}
+        </td>
+        <td>
+          ${isSuspicious ? `
+            <span class="badge badge-disease" style="font-size: 11px; animation: pulse 2s infinite;">
+              <i class="fa-solid fa-triangle-exclamation"></i> 🚨 New Device Alert
+            </span>
+          ` : `
+            <span class="badge badge-healthy" style="font-size: 11px;">
+              <i class="fa-solid fa-circle-check"></i> 🟢 Trusted Device
+            </span>
+          `}
+        </td>
+        <td>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px; color: #ef4444; border-color: #ef4444;" onclick="revokeSecurityLog('${l.id}')">
+              <i class="fa-solid fa-ban"></i> Revoke
+            </button>
+            <button class="btn btn-primary" style="padding: 4px 8px; font-size: 11px; background: #6366f1; border: none;" onclick="sendSecuritySmsNotice('${l.id}')">
+              <i class="fa-solid fa-paper-plane"></i> Resend Alert
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function simulateUnauthorizedDeviceLogin() {
+  const activeUser = currentUser || {
+    name: "Gurpreet Singh (Farmer)",
+    identifier: "farmer@agri.com",
+    role: "Farmer / Landowner"
+  };
+
+  const simDeviceOptions = [
+    {
+      deviceType: "Mobile Smartphone",
+      os: "Android OS (Samsung Galaxy S24)",
+      browser: "Google Chrome Mobile",
+      ipAddress: "49.37.102.19",
+      locationName: "Ludhiana, Punjab, India",
+      deviceFull: "Samsung Galaxy S24 (Android 14)"
+    },
+    {
+      deviceType: "Mobile Smartphone",
+      os: "Apple iOS (iPhone 15 Pro)",
+      browser: "Mobile Safari",
+      ipAddress: "157.33.201.55",
+      locationName: "New Delhi, India",
+      deviceFull: "iPhone 15 Pro (iOS 17.5)"
+    },
+    {
+      deviceType: "Laptop Device",
+      os: "macOS Sequoia",
+      browser: "Apple Safari 17.4",
+      ipAddress: "103.22.180.99",
+      locationName: "Mumbai, Maharashtra",
+      deviceFull: "MacBook Air (macOS)"
+    }
+  ];
+
+  const chosenSim = simDeviceOptions[Math.floor(Math.random() * simDeviceOptions.length)];
+  const createdLog = recordSecurityLoginLog(activeUser, true, chosenSim);
+
+  switchTab("tab-security");
+  showToast(`🚨 Security Intrusion Simulated! Unauthorized login logged from ${chosenSim.deviceFull} in ${chosenSim.locationName}.`);
+}
+
+function revokeSecurityLog(logId) {
+  securityLoginLogs = securityLoginLogs.filter(l => l.id !== logId);
+  localStorage.setItem("agriSecurityLoginLogs", JSON.stringify(securityLoginLogs));
+  renderSecurityTab();
+  showToast("🔒 Device session access revoked and logged out.");
+}
+
+function revokeOtherSessionsAndAlert() {
+  if (currentUser) {
+    securityLoginLogs = securityLoginLogs.filter(l => l.identifier !== currentUser.identifier || l.isCurrentSession);
+  } else {
+    securityLoginLogs = securityLoginLogs.filter(l => l.status !== "SUSPICIOUS_NEW_DEVICE");
+  }
+  localStorage.setItem("agriSecurityLoginLogs", JSON.stringify(securityLoginLogs));
+
+  document.getElementById("suspiciousLoginAlertBanner").style.display = "none";
+  renderSecurityTab();
+  showToast("🔒 All other device sessions terminated! Security SMS confirmation dispatched to registered phone.");
+}
+
+function sendSecuritySmsNotice(logId) {
+  const log = securityLoginLogs.find(l => l.id === logId);
+  if (log) {
+    dispatchNotificationAlert(log.identifier, log.userName, "SECURITY_SMS");
+    showToast(`📱 Security alert notice re-sent to phone/email: ${log.identifier}`);
+  }
+}
+
 
 
 

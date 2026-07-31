@@ -76,6 +76,10 @@
           <i class="fa-solid fa-briefcase"></i>
           <span data-i18n="nav_business">Agri-Business & Marketplace</span>
         </a>
+        <a class="nav-item" data-tab="tab-security">
+          <i class="fa-solid fa-shield-halved" style="color: #ef4444;"></i>
+          <span data-i18n="nav_security">Security & Login Tracker</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -137,6 +141,11 @@
           <!-- Quick Action Agri-Business & Marketplace Hub Button -->
           <button class="btn btn-primary" id="topNavBusinessBtn" title="Launch Agri-Business & Direct Marketplace" style="background: linear-gradient(135deg, #d97706, #b45309); border: none; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35); padding: 6px 14px; font-size: 13px;">
             <i class="fa-solid fa-briefcase"></i> <span style="font-weight: 700;">💼 Agri Business Hub</span>
+          </button>
+
+          <!-- Security & Device Login Audit Quick Button -->
+          <button class="btn btn-primary" id="topNavSecurityBtn" title="View Device Security Audit & Multi-Device Logins" style="background: linear-gradient(135deg, #dc2626, #991b1b); border: none; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35); padding: 6px 14px; font-size: 13px;">
+            <i class="fa-solid fa-shield-halved"></i> <span style="font-weight: 700;">🛡️ Login Security</span>
           </button>
 
           <!-- Live Weather Pill Widget in Navbar -->
@@ -1731,6 +1740,164 @@
 
               <div id="subsidiesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== TAB 11: SECURITY & LOGIN TRACKER ==================== -->
+        <section id="tab-security" class="tab-content">
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Security Header Card -->
+            <div class="card" style="background: linear-gradient(135deg, #1e1b4b, #312e81); color: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <div>
+                  <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-user-shield" style="color: #ef4444;"></i> Multi-Device Login Audit & Security Monitor
+                  </h2>
+                  <p style="font-size: 13px; color: #c7d2fe; margin-top: 4px;">
+                    (अगर किसी और उपकरण/स्थान से आपकी ID में लॉगिन किया जाता है तो उसका विवरण एवं सुरक्षा चेतावनी यहाँ प्रदर्शित होगी)
+                  </p>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button class="btn btn-primary" id="simDiffDeviceLoginBtn" style="background: linear-gradient(135deg, #ef4444, #dc2626); border: none; font-weight: 700; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">
+                    <i class="fa-solid fa-mobile-retro"></i> ⚡ Simulate Unauthorized Login from Mobile
+                  </button>
+                  <button class="btn btn-outline" id="refreshSecurityLogsBtn" style="color: white; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh Security Audit
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Security Alert Banner Callout -->
+            <div id="suspiciousLoginAlertBanner" style="display: none; background: linear-gradient(135deg, #991b1b, #7f1d1d); border: 2px solid #ef4444; border-radius: var(--radius-lg); padding: 18px 24px; color: white; box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);">
+              <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fef08a;">
+                  <i class="fa-solid fa-triangle-exclamation fa-bounce"></i>
+                </div>
+                <div style="flex: 1; min-width: 250px;">
+                  <h4 style="font-size: 16px; font-weight: 800; color: #ffffff;">🚨 MULTI-DEVICE / SUSPICIOUS LOGIN DETECTED!</h4>
+                  <p id="suspiciousAlertText" style="font-size: 13px; color: #fecaca; margin-top: 2px;">
+                    Someone logged into account <strong id="alertUserName">Gurpreet Singh</strong> from a different device (Android Smartphone / Ludhiana, Punjab) while primary session was active!
+                  </p>
+                </div>
+                <button class="btn btn-primary" id="revokeDeviceSessionBtn" style="background: white; color: #991b1b; font-weight: 800; border: none;">
+                  <i class="fa-solid fa-lock"></i> Revoke Sessions & Dispatch Alert SMS
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon blue">
+                  <i class="fa-solid fa-shield"></i>
+                </div>
+                <div class="kpi-data">
+                  <h3 id="secTotalLogins">0</h3>
+                  <p>Total Login Audits</p>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon green">
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="kpi-data">
+                  <h3 id="secTrustedDevices">0</h3>
+                  <p>Verified Primary Devices</p>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon red">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="kpi-data">
+                  <h3 id="secSuspiciousLogins">0</h3>
+                  <p>Suspicious / Multi-Device Logins</p>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-icon amber">
+                  <i class="fa-solid fa-mobile-screen"></i>
+                </div>
+                <div class="kpi-data">
+                  <h3 id="secActiveFingerprint" style="font-size: 16px;">Desktop PC</h3>
+                  <p>My Current Device</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Current Device Session Metadata Card -->
+            <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-laptop-code" style="color: var(--primary-600);"></i> Current Logged-in Device Fingerprint (मेरा वर्तमान उपकरण)
+                </h3>
+                <span class="badge badge-healthy" id="currentDeviceStatusBadge">🟢 Verified Active Workstation</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; font-size: 13px;">
+                <div style="background: var(--bg-main); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700;">Account ID / User</span>
+                  <p id="curDevUser" style="font-weight: 700; color: var(--text-main); margin-top: 4px;">Guest User / Not Logged In</p>
+                </div>
+                <div style="background: var(--bg-main); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700;">Device & Operating System</span>
+                  <p id="curDevOS" style="font-weight: 700; color: var(--text-main); margin-top: 4px;">Windows 11 OS (Desktop PC)</p>
+                </div>
+                <div style="background: var(--bg-main); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700;">Browser & User-Agent</span>
+                  <p id="curDevBrowser" style="font-weight: 700; color: var(--text-main); margin-top: 4px;">Google Chrome 127</p>
+                </div>
+                <div style="background: var(--bg-main); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                  <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700;">IP Address & Location</span>
+                  <p id="curDevIP" style="font-weight: 700; color: var(--primary-700); margin-top: 4px;">192.168.1.104 (Bhubaneswar, Odisha)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Login Audit History Table -->
+            <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check" style="color: #6366f1;"></i> Device Login Audit Logs (उपकरण लॉगिन रिकॉर्ड)
+                  </h3>
+                  <p style="font-size: 12px; color: var(--text-muted);">Real-time recording of all devices and locations accessing user accounts</p>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                  <select id="secFilterUser" class="lang-select-dropdown" style="padding: 6px 12px; font-size: 12px;">
+                    <option value="ALL">All User Accounts</option>
+                    <option value="CURRENT">My Account Only</option>
+                    <option value="SUSPICIOUS">🚨 Suspicious / New Devices Only</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>User Account & ID</th>
+                      <th>Device & Browser</th>
+                      <th>IP Address & Location</th>
+                      <th>Date & Timestamp</th>
+                      <th>Security Status</th>
+                      <th>Actions & Security Alert</th>
+                    </tr>
+                  </thead>
+                  <tbody id="securityAuditLogTbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
               </div>
             </div>
 

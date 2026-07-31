@@ -91,3 +91,72 @@ const DEFAULT_CROP_RECORDS = [
     weatherSnapshot: { temp: 30.5, humidity: 70, condition: "Breezy", wind: 18 }
   }
 ];
+
+// Sample Seed Data for Security & Multi-Device Login Audit Logs
+const DEFAULT_SECURITY_LOGS = [
+  {
+    id: "sec-101",
+    identifier: "farmer@agri.com",
+    userName: "Gurpreet Singh (Farmer)",
+    role: "Farmer / Landowner",
+    deviceType: "Mobile Smartphone",
+    os: "Android OS (Android 14)",
+    browser: "Google Chrome Mobile 126",
+    ipAddress: "49.37.102.14",
+    locationName: "Ludhiana, Punjab, India",
+    timestamp: "2026-07-31 02:45 PM",
+    status: "SUSPICIOUS_NEW_DEVICE",
+    alertSent: true,
+    isCurrentSession: false,
+    details: "🚨 New Device Login! Account accessed from Android Smartphone in Ludhiana while registered workstation was active."
+  },
+  {
+    id: "sec-102",
+    identifier: "farmer@agri.com",
+    userName: "Gurpreet Singh (Farmer)",
+    role: "Farmer / Landowner",
+    deviceType: "Desktop PC",
+    os: "Windows 11 OS",
+    browser: "Microsoft Edge 127",
+    ipAddress: "192.168.1.45",
+    locationName: "Chandigarh Field Office",
+    timestamp: "2026-07-30 10:15 AM",
+    status: "PRIMARY_TRUSTED",
+    alertSent: false,
+    isCurrentSession: false,
+    details: "🟢 Primary Verified Device login from Registered Desktop workstation."
+  },
+  {
+    id: "sec-103",
+    identifier: "9876543210",
+    userName: "Rajesh Kumar (Agronomist)",
+    role: "Field Agronomist",
+    deviceType: "Tablet Device",
+    os: "Apple iPadOS 17.5",
+    browser: "Mobile Safari 17.4",
+    ipAddress: "103.22.180.88",
+    locationName: "Bhubaneswar Sector 4, Odisha",
+    timestamp: "2026-07-31 09:30 AM",
+    status: "PRIMARY_TRUSTED",
+    alertSent: false,
+    isCurrentSession: false,
+    details: "🟢 Primary Verified Device login from Field Inspection iPad."
+  },
+  {
+    id: "sec-104",
+    identifier: "officer@agri.com",
+    userName: "Vikram Singh (Officer)",
+    role: "Agricultural Officer",
+    deviceType: "Mobile Smartphone",
+    os: "Apple iOS 17.5",
+    browser: "Mobile Safari",
+    ipAddress: "157.33.201.12",
+    locationName: "New Delhi, India",
+    timestamp: "2026-07-31 01:10 PM",
+    status: "SUSPICIOUS_NEW_DEVICE",
+    alertSent: true,
+    isCurrentSession: false,
+    details: "🚨 Unrecognized Location Login! Login attempt from New Delhi, India."
+  }
+];
+

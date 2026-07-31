@@ -11,6 +11,7 @@ const I18N_TRANSLATIONS = {
     nav_field_map: "Field Map",
     nav_records: "Records & History",
     nav_weather: "Advance Weather Station",
+    nav_business: "Agri-Business & Marketplace",
     sidebar_subtext: "Multi-Language Sync Active",
     main_header_title: "Geo-Tagged Crop Monitoring System",
     main_header_subtitle: "Live Location Map + Written Full Address + Multi-Language Support (English, Hindi, Odia)",
@@ -75,6 +76,7 @@ const I18N_TRANSLATIONS = {
     nav_field_map: "खेत का नक्शा",
     nav_records: "रिकॉर्ड्स एवं इतिहास",
     nav_weather: "उन्नत मौसम स्टेशन",
+    nav_business: "कृषि व्यवसाय एवं बाज़ार",
     sidebar_subtext: "बहुभाषी सिंक सक्रिय",
     main_header_title: "जिओ-टैग फसल निगरानी प्रणाली",
     main_header_subtitle: "लाइव मैप + लिखित पूर्ण पता + बहुभाषी समर्थन (अंग्रेजी, हिंदी, ओडिया)",
@@ -139,6 +141,7 @@ const I18N_TRANSLATIONS = {
     nav_field_map: "ଜମି ମାନଚିତ୍ର",
     nav_records: "ରେକର୍ଡ ଓ ଇତିହାସ",
     nav_weather: "ଉନ୍ନତ ପାଣିପାଗ ଷ୍ଟେସନ୍",
+    nav_business: "କୃଷି ବ୍ୟବସାୟ ଓ ବଜାର",
     sidebar_subtext: "ବହୁଭାଷୀ ସିଙ୍କ୍ ସକ୍ରିୟ",
     main_header_title: "ଜିଓ-ଟ୍ୟାଗ୍ ଫସଲ ନିରୀକ୍ଷଣ ପ୍ରଣାଳୀ",
     main_header_subtitle: "ଲାଇଭ୍ ମ୍ୟାପ୍ + ଲିଖିତ ସମ୍ପୂର୍ଣ୍ଣ ଠିକଣା + ବହୁଭାଷୀ ସହାୟତା (ଇଂରାଜୀ, ହିନ୍ଦୀ, ଓଡ଼ିଆ)",
@@ -287,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFieldsDirectory();
   initPestDoctor();
   initSoilScanner();
+  initBusinessModule();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -3187,6 +3191,398 @@ function speakSoilReport() {
   window.speechSynthesis.speak(utterance);
   showToast("🔊 Playing Soil Health Report Voice Audio...");
 }
+
+// ==========================================================================
+// 15. Agri-Business & Direct Farm Marketplace Module (कृषि व्यवसाय एवं बाज़ार)
+// ==========================================================================
+
+let DEFAULT_MARKETPLACE_LISTINGS = [
+  {
+    id: "biz-101",
+    cropTitle: "Basmati Rice 1509 (Export Grade A)",
+    cropCategory: "paddy",
+    quantity: 120, // Quintals
+    askingPrice: 2450, // ₹/Qtl
+    location: "Bhubaneswar Sector 4, Odisha",
+    farmerName: "Rajesh Kumar",
+    farmerPhone: "+91 9876543210",
+    qualityGrade: "Grade A Premium",
+    geotagVerified: true,
+    date: "2026-07-30",
+    imageUrl: "https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?auto=format&fit=crop&w=600&q=80",
+    bidsCount: 4
+  },
+  {
+    id: "biz-102",
+    cropTitle: "Sharbati Golden Wheat (HD-2967)",
+    cropCategory: "wheat",
+    quantity: 250,
+    askingPrice: 2280,
+    location: "Ludhiana Farm Zone 2, Punjab",
+    farmerName: "Gurpreet Singh",
+    farmerPhone: "+91 9812345678",
+    qualityGrade: "Standard Mandi Quality",
+    geotagVerified: true,
+    date: "2026-07-29",
+    imageUrl: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80",
+    bidsCount: 6
+  },
+  {
+    id: "biz-103",
+    cropTitle: "Organic Sugarcane Cane Stalks (Co 0238)",
+    cropCategory: "sugarcane",
+    quantity: 500,
+    askingPrice: 380,
+    location: "Lucknow Rural Belt, Uttar Pradesh",
+    farmerName: "Ramesh Verma",
+    farmerPhone: "+91 9898989898",
+    qualityGrade: "100% Organic Certified",
+    geotagVerified: true,
+    date: "2026-07-28",
+    imageUrl: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=600&q=80",
+    bidsCount: 2
+  },
+  {
+    id: "biz-104",
+    cropTitle: "Long Staple Raw Bt Cotton Bolls",
+    cropCategory: "cotton",
+    quantity: 80,
+    askingPrice: 7150,
+    location: "Nagpur West Field, Maharashtra",
+    farmerName: "Anandrao Patil",
+    farmerPhone: "+91 9871122334",
+    qualityGrade: "Grade A Premium",
+    geotagVerified: true,
+    date: "2026-07-31",
+    imageUrl: "https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=600&q=80",
+    bidsCount: 5
+  }
+];
+
+let B2B_CONTRACTS = [
+  {
+    id: "contract-1",
+    company: "ITC Agri-Business Division",
+    contractTitle: "Bulk Basmati Paddy Direct Procurement 2026",
+    crop: "Paddy (Rice)",
+    offeredPrice: "₹2,500 / Quintal",
+    minQuantity: "100 Quintals",
+    locationZone: "Odisha & West Bengal Belt",
+    perks: "Free Quality Inspection + Direct Bank Transfer within 24 Hours",
+    status: "Active Corporate Bid"
+  },
+  {
+    id: "contract-2",
+    company: "PepsiCo India Food Procurement",
+    contractTitle: "Chip-Grade Potato & Maize Supply Contract",
+    crop: "Maize (Corn)",
+    offeredPrice: "₹2,150 / Quintal",
+    minQuantity: "150 Quintals",
+    locationZone: "Punjab & Telangana Cluster",
+    perks: "100% Guaranteed Price Protection against Market Drop",
+    status: "Active Corporate Bid"
+  },
+  {
+    id: "contract-3",
+    company: "Vardhman Textile Mills Ltd",
+    contractTitle: "Organic Cotton Fiber Long Staple Contract",
+    crop: "Cotton",
+    offeredPrice: "₹7,400 / Quintal",
+    minQuantity: "50 Quintals",
+    locationZone: "Maharashtra & Gujarat Belt",
+    perks: "15% Premium Bonus for Certified Organic Farms",
+    status: "Active Corporate Bid"
+  }
+];
+
+let GOVT_SUBSIDIES = [
+  {
+    id: "sub-1",
+    schemeName: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    type: "Crop Insurance & Disaster Loss Protection",
+    subsidyCoverage: "Up to 90% Premium Subvention",
+    eligibility: "All Geotagged Farmers with Valid Land Records",
+    badge: "Government Insurance"
+  },
+  {
+    id: "sub-2",
+    schemeName: "PM-KUSUM Solar Irrigation Pump Scheme",
+    type: "Solar Pump Installation Capital Subsidy",
+    subsidyCoverage: "60% Government Subsidy (State + Central)",
+    eligibility: "Small & Marginal Farmers with Irrigation Need",
+    badge: "60% Capital Grant"
+  },
+  {
+    id: "sub-3",
+    schemeName: "Pradhan Mantri Krishi Sinchayee Yojana (Micro-Irrigation)",
+    type: "Drip & Sprinkler System Subvention",
+    subsidyCoverage: "80% Subsidy for SC/ST/Small Farmers",
+    eligibility: "Water Stress Zones & Horti-Crop Farmers",
+    badge: "80% Subsidy"
+  },
+  {
+    id: "sub-4",
+    schemeName: "Agriculture Infrastructure Fund (AIF 3% Loan Subvention)",
+    type: "Warehouse, Cold Storage & Processing Equipment Loan",
+    subsidyCoverage: "3% Interest Subvention for Loans up to ₹2 Crore",
+    eligibility: "Farmer Producer Organizations (FPO) & Agritech Startups",
+    badge: "3% Interest Rebate"
+  }
+];
+
+function initBusinessModule() {
+  renderBusinessMarketplace();
+  renderB2bContracts();
+  renderGovtSubsidies();
+
+  // Top Nav Business Hub Button
+  document.getElementById("topNavBusinessBtn")?.addEventListener("click", () => {
+    switchTab("tab-business");
+  });
+
+  // Open Modal Buttons
+  document.getElementById("openAddListingBtn")?.addEventListener("click", openAddListingModal);
+  document.getElementById("openAddListingBtn2")?.addEventListener("click", openAddListingModal);
+  document.getElementById("closeAddListingModalBtn")?.addEventListener("click", closeAddListingModal);
+
+  // Form Submission
+  document.getElementById("addListingForm")?.addEventListener("submit", handleCreateListingSubmit);
+
+  // Category Filter
+  document.getElementById("bizMarketFilter")?.addEventListener("change", (e) => {
+    renderBusinessMarketplace(e.target.value);
+  });
+}
+
+function renderBusinessMarketplace(filter = "all") {
+  const container = document.getElementById("marketplaceGrid");
+  if (!container) return;
+
+  const filtered = filter === "all" 
+    ? DEFAULT_MARKETPLACE_LISTINGS 
+    : DEFAULT_MARKETPLACE_LISTINGS.filter(i => i.cropCategory === filter);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="grid-column: 1/-1; padding: 24px; text-align: center; color: var(--text-muted);">No sale listings available for this filter category.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => `
+    <div class="card" style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="position: relative; height: 140px; overflow: hidden; background: #1e293b;">
+          <img src="${item.imageUrl}" style="width: 100%; height: 100%; object-fit: cover;">
+          <span class="badge" style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #fbbf24; border: 1px solid #f59e0b; font-size: 11px;">
+            <i class="fa-solid fa-certificate"></i> ${item.qualityGrade}
+          </span>
+          ${item.geotagVerified ? `<span class="badge badge-healthy" style="position: absolute; top: 10px; right: 10px; font-size: 10px;"><i class="fa-solid fa-location-dot"></i> GPS Geotagged</span>` : ''}
+        </div>
+
+        <div style="padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main); line-height: 1.3;">${item.cropTitle}</h4>
+          
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px;">
+            <span style="font-size: 12px; color: var(--text-muted);">Harvest Quantity:</span>
+            <strong style="font-size: 14px; color: var(--text-main);">${item.quantity} Quintals</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 12px; color: var(--text-muted);">Asking Price:</span>
+            <strong style="font-size: 17px; font-weight: 900; color: #10b981;">₹${item.askingPrice.toLocaleString()} / Qtl</strong>
+          </div>
+
+          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+            <i class="fa-solid fa-location-dot" style="color: #f59e0b;"></i> ${item.location}
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
+            <i class="fa-solid fa-user"></i> Seller: ${item.farmerName} (${item.farmerPhone})
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 12px 14px; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; gap: 8px;">
+        <button class="btn btn-outline" style="flex: 1; font-size: 12px; padding: 6px;" onclick="buyMarketItem('${item.id}', '${item.cropTitle}', ${item.askingPrice})">
+          <i class="fa-solid fa-handshake"></i> Place Buyer Bid
+        </button>
+        <button class="btn btn-primary" style="flex: 1; font-size: 12px; padding: 6px; background: #10b981; border: none;" onclick="directPurchase('${item.id}', '${item.cropTitle}', '${item.farmerPhone}')">
+          <i class="fa-solid fa-cart-shopping"></i> Direct Buy
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderB2bContracts() {
+  const container = document.getElementById("contractsGrid");
+  if (!container) return;
+
+  container.innerHTML = B2B_CONTRACTS.map(c => `
+    <div class="card" style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6; border: 1px solid #8b5cf6; font-size: 11px;">
+            <i class="fa-solid fa-building"></i> ${c.company}
+          </span>
+          <span style="font-size: 11px; color: #10b981; font-weight: 700;">🟢 ${c.status}</span>
+        </div>
+
+        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main);">${c.contractTitle}</h4>
+        
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px;">
+          <div><strong>Guaranteed Rate:</strong> <span style="color: #10b981; font-weight: 800;">${c.offeredPrice}</span></div>
+          <div><strong>Min Lot Size:</strong> ${c.minQuantity}</div>
+          <div><strong>Target Zone:</strong> ${c.locationZone}</div>
+        </div>
+
+        <div style="margin-top: 10px; background: rgba(245, 158, 11, 0.08); border-left: 3px solid #f59e0b; padding: 8px; font-size: 11.5px; color: var(--text-main);">
+          💡 <strong>Contract Benefit:</strong> ${c.perks}
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top: 14px; width: 100%; justify-content: center; background: linear-gradient(135deg, #8b5cf6, #6d28d9); font-size: 13px;" onclick="applyForContract('${c.id}', '${c.company}', '${c.contractTitle}')">
+        <i class="fa-solid fa-file-contract"></i> Sign / Apply for Corporate Contract
+      </button>
+    </div>
+  `).join("");
+}
+
+function renderGovtSubsidies() {
+  const container = document.getElementById("subsidiesGrid");
+  if (!container) return;
+
+  container.innerHTML = GOVT_SUBSIDIES.map(s => `
+    <div class="card" style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid #3b82f6; font-size: 11px; margin-bottom: 8px; display: inline-block;">
+          🏛️ ${s.badge}
+        </span>
+        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-main);">${s.schemeName}</h4>
+        
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">${s.type}</p>
+
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px;">
+          <div><strong>Financial Support:</strong> <span style="color: #3b82f6; font-weight: 800;">${s.subsidyCoverage}</span></div>
+          <div><strong>Eligibility Criteria:</strong> ${s.eligibility}</div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" style="margin-top: 14px; width: 100%; justify-content: center; font-size: 13px;" onclick="applyForSubsidy('${s.id}', '${s.schemeName}')">
+        <i class="fa-solid fa-circle-check"></i> Check My Eligibility & Apply
+      </button>
+    </div>
+  `).join("");
+}
+
+function openAddListingModal() {
+  const modal = document.getElementById("addListingModal");
+  if (modal) modal.classList.add("active");
+
+  // Pre-fill location & name if logged in
+  if (currentUser) {
+    document.getElementById("listFarmerName").value = currentUser.name;
+    document.getElementById("listPhone").value = currentUser.identifier || "9876543210";
+  }
+}
+
+function closeAddListingModal() {
+  const modal = document.getElementById("addListingModal");
+  if (modal) modal.classList.remove("active");
+}
+
+function handleCreateListingSubmit(e) {
+  e.preventDefault();
+  const cropTitle = document.getElementById("listCropTitle").value.trim();
+  const quantity = parseFloat(document.getElementById("listQuantity").value);
+  const askingPrice = parseFloat(document.getElementById("listPrice").value);
+  const location = document.getElementById("listLocation").value.trim();
+  const farmerName = document.getElementById("listFarmerName").value.trim();
+  const farmerPhone = document.getElementById("listPhone").value.trim();
+  const qualityGrade = document.getElementById("listQualityGrade").value;
+
+  if (!cropTitle || isNaN(quantity) || isNaN(askingPrice) || !location) {
+    alert("Please fill all required fields correctly.");
+    return;
+  }
+
+  const category = cropTitle.toLowerCase().includes("paddy") || cropTitle.toLowerCase().includes("rice") ? "paddy" :
+                   cropTitle.toLowerCase().includes("wheat") ? "wheat" :
+                   cropTitle.toLowerCase().includes("sugarcane") ? "sugarcane" :
+                   cropTitle.toLowerCase().includes("cotton") ? "cotton" : "paddy";
+
+  const newListing = {
+    id: "biz-" + Date.now(),
+    cropTitle,
+    cropCategory: category,
+    quantity,
+    askingPrice,
+    location,
+    farmerName: farmerName || "Verified Farmer",
+    farmerPhone: farmerPhone || "+91 9876543210",
+    qualityGrade,
+    geotagVerified: true,
+    date: new Date().toISOString().split('T')[0],
+    imageUrl: "https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?auto=format&fit=crop&w=600&q=80",
+    bidsCount: 0
+  };
+
+  DEFAULT_MARKETPLACE_LISTINGS.unshift(newListing);
+  renderBusinessMarketplace();
+  closeAddListingModal();
+  showToast(`🎉 Produce Sale Listing "${cropTitle}" published to Marketplace!`);
+}
+
+function calculateCropProfitability() {
+  const area = parseFloat(document.getElementById("calcAreaInput").value) || 1.0;
+  const yieldPerAcre = parseFloat(document.getElementById("calcYieldInput").value) || 20;
+  const pricePerQtl = parseFloat(document.getElementById("calcPriceInput").value) || 2300;
+  
+  const seedCost = parseFloat(document.getElementById("calcSeedCost").value) || 0;
+  const fertCost = parseFloat(document.getElementById("calcFertCost").value) || 0;
+  const laborCost = parseFloat(document.getElementById("calcLaborCost").value) || 0;
+
+  const totalYield = area * yieldPerAcre;
+  const grossRevenue = totalYield * pricePerQtl;
+  const totalCost = (seedCost + fertCost + laborCost) * area;
+  const netProfit = grossRevenue - totalCost;
+  const roiPct = totalCost > 0 ? ((netProfit / totalCost) * 100).toFixed(2) : 0;
+  const profitPerAcre = (netProfit / area).toFixed(0);
+
+  document.getElementById("calcTotalYieldText").innerText = `${totalYield.toFixed(1)} Quintals`;
+  document.getElementById("calcGrossRevenueText").innerText = `₹${grossRevenue.toLocaleString()}`;
+  document.getElementById("calcTotalCostText").innerText = `₹${totalCost.toLocaleString()}`;
+  document.getElementById("calcNetProfitText").innerText = `₹${netProfit.toLocaleString()}`;
+  document.getElementById("calcRoiPercentageText").innerText = `${netProfit >= 0 ? '+' : ''}${roiPct}% Net ROI`;
+  document.getElementById("calcProfitPerAcre").innerText = `₹${parseFloat(profitPerAcre).toLocaleString()}/Acre`;
+
+  showToast(`📊 Calculated ROI: ${roiPct}% (Net Profit: ₹${netProfit.toLocaleString()})`);
+}
+
+function buyMarketItem(id, title, price) {
+  const bidAmount = prompt(`Enter your Buyer Offer Bid (₹/Qtl) for "${title}":`, price);
+  if (bidAmount) {
+    showToast(`🤝 Buyer Bid of ₹${bidAmount}/Qtl submitted to farmer for "${title}"! SMS notification sent.`);
+  }
+}
+
+function directPurchase(id, title, phone) {
+  alert(`📞 Direct Purchase Contact Info:\n\nProduce: ${title}\nSeller Mobile: ${phone}\n\nCall farmer directly or send WhatsApp message to complete procurement.`);
+}
+
+function applyForContract(id, company, title) {
+  showToast(`✍️ Contract Application submitted for "${title}" by ${company}. Direct procurement officer will reach out.`);
+}
+
+function applyForSubsidy(id, schemeName) {
+  showToast(`🏛️ Eligibility Verified! Application registered for "${schemeName}". Application ID: SUB-${Date.now().toString().slice(-6)}.`);
+}
+
+function scrollToBusinessSection(sectionId) {
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
 
 
 

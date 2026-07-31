@@ -72,6 +72,10 @@
           <i class="fa-solid fa-store"></i>
           <span>Mandi Rates & Weather Sync</span>
         </a>
+        <a class="nav-item" data-tab="tab-business">
+          <i class="fa-solid fa-briefcase"></i>
+          <span data-i18n="nav_business">Agri-Business & Marketplace</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -128,6 +132,11 @@
           <!-- Quick Action Soil & Land AI Test Button -->
           <button class="btn btn-primary" id="topNavSoilScannerBtn" title="Launch AI Soil & Land Testing Scanner" style="background: linear-gradient(135deg, #059669, #047857); border: none; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35); padding: 6px 14px; font-size: 13px;">
             <i class="fa-solid fa-flask-vial"></i> <span style="font-weight: 700;">🌱 Soil & Land AI Test</span>
+          </button>
+
+          <!-- Quick Action Agri-Business & Marketplace Hub Button -->
+          <button class="btn btn-primary" id="topNavBusinessBtn" title="Launch Agri-Business & Direct Marketplace" style="background: linear-gradient(135deg, #d97706, #b45309); border: none; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35); padding: 6px 14px; font-size: 13px;">
+            <i class="fa-solid fa-briefcase"></i> <span style="font-weight: 700;">💼 Agri Business Hub</span>
           </button>
 
           <!-- Live Weather Pill Widget in Navbar -->
@@ -1482,6 +1491,247 @@
                 </ul>
               </div>
 
+          </div>
+        </section>
+
+        <!-- TAB 10: Agri-Business & Direct Farm Marketplace Ecosystem -->
+        <section class="tab-content" id="tab-business">
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Hero Banner -->
+            <div class="card" style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; color: white; position: relative; overflow: hidden;">
+              <div style="position: absolute; right: -20px; top: -20px; font-size: 140px; color: rgba(245, 158, 11, 0.06); pointer-events: none;">
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+
+              <div style="position: relative; z-index: 2; max-width: 850px;">
+                <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; margin-bottom: 10px; display: inline-block;">
+                  💼 Agri-Business & Direct Trade Ecosystem
+                </span>
+                <h2 style="font-size: 24px; font-weight: 800; color: white; margin-bottom: 6px;">
+                  Direct Farm-to-Buyer Marketplace & Agri-Business Hub
+                </h2>
+                <p style="font-size: 13.5px; color: #94a3b8; line-height: 1.5;">
+                  Connect directly with corporate buyers, calculate crop ROI & net profitability, sign B2B contract farming deals, and apply for government subsidies with 1-click eligibility check.
+                </p>
+                <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+                  <button class="btn btn-primary" id="openAddListingBtn" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; font-weight: 700;">
+                    <i class="fa-solid fa-plus-circle"></i> Create Crop Sale Listing
+                  </button>
+                  <button class="btn btn-outline" onclick="scrollToBusinessSection('calcSection')" style="border-color: #64748b; color: white;">
+                    <i class="fa-solid fa-calculator"></i> Calculate Profitability & ROI
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Financial KPI Summary Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+              <div class="card kpi-card">
+                <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                  <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div class="kpi-info">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Total Produce Value</span>
+                  <h3 id="bizTotalValue" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">₹14.85 Lakhs</h3>
+                  <span style="font-size: 11px; color: #10b981; font-weight: 600;"><i class="fa-solid fa-arrow-trend-up"></i> +14.2% Market Premium</span>
+                </div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
+                  <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div class="kpi-info">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Active Buyer Deals</span>
+                  <h3 id="bizActiveDeals" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">12 Corporate Bids</h3>
+                  <span style="font-size: 11px; color: #3b82f6; font-weight: 600;">8 Verified Rice & Wheat Mills</span>
+                </div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="kpi-info">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Est. Net Profit Margin</span>
+                  <h3 id="bizProfitMargin" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">+38.5% ROI</h3>
+                  <span style="font-size: 11px; color: #10b981; font-weight: 600;">₹42,500/Acre Avg Profit</span>
+                </div>
+              </div>
+
+              <div class="card kpi-card">
+                <div class="kpi-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                  <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div class="kpi-info">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Eligible Govt Schemes</span>
+                  <h3 id="bizGovtSchemes" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">4 Active Subsidies</h3>
+                  <span style="font-size: 11px; color: #8b5cf6; font-weight: 600;">Up to 80% Cost Subvention</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 1: Direct Farm-to-Buyer Marketplace -->
+            <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                <div>
+                  <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-store" style="color: #f59e0b;"></i> Direct Farm-to-Buyer Marketplace (किसान-व्यापारी डायरेक्ट बाज़ार)
+                  </h3>
+                  <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                    Geotagged crop produce listed directly by verified farmers with GPS location proof
+                  </p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                  <select id="bizMarketFilter" style="padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 12px;">
+                    <option value="all">🌾 All Crops</option>
+                    <option value="paddy">Paddy (Rice)</option>
+                    <option value="wheat">Wheat</option>
+                    <option value="sugarcane">Sugarcane</option>
+                    <option value="cotton">Cotton</option>
+                  </select>
+                  <button class="btn btn-primary" id="openAddListingBtn2" style="font-size: 12px; padding: 6px 12px; background: #d97706; border: none;">
+                    <i class="fa-solid fa-plus"></i> Post Sale Offer
+                  </button>
+                </div>
+              </div>
+
+              <!-- Marketplace Listings Grid Container -->
+              <div id="marketplaceGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- SECTION 2: Crop Profitability & ROI Calculator -->
+            <div id="calcSection" class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="margin-bottom: 16px;">
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-calculator" style="color: #10b981;"></i> Crop Profitability & ROI Calculator (फ़सल लागत एवं लाभ गणक)
+                </h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                  Estimate total farming input costs vs expected harvest revenue & net profit
+                </p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Calculator Inputs Form -->
+                <form id="roiCalcForm" style="display: flex; flex-direction: column; gap: 12px;">
+                  <div class="form-group">
+                    <label style="font-size: 12px; font-weight: 600;">Selected Crop & Variety</label>
+                    <select id="calcCropSelect" style="padding: 8px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
+                      <option value="paddy">Paddy (Rice) - Basmati 1509</option>
+                      <option value="wheat">Wheat - HD-2967</option>
+                      <option value="sugarcane">Sugarcane - Co 0238</option>
+                      <option value="cotton">Cotton - Bt Cotton II</option>
+                      <option value="maize">Maize (Corn) - DKC 9108</option>
+                    </select>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Land Area (Acres)</label>
+                      <input type="number" id="calcAreaInput" value="3.0" step="0.5" min="0.5">
+                    </div>
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Est. Yield (Qtl/Acre)</label>
+                      <input type="number" id="calcYieldInput" value="22" step="1">
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Selling Price (₹/Qtl)</label>
+                      <input type="number" id="calcPriceInput" value="2350" step="50">
+                    </div>
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Seed & Nursery Cost (₹)</label>
+                      <input type="number" id="calcSeedCost" value="4500">
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Fertilizer & Pesticide (₹)</label>
+                      <input type="number" id="calcFertCost" value="8200">
+                    </div>
+                    <div class="form-group">
+                      <label style="font-size: 12px; font-weight: 600;">Labor & Irrigation (₹)</label>
+                      <input type="number" id="calcLaborCost" value="12500">
+                    </div>
+                  </div>
+
+                  <button type="button" onclick="calculateCropProfitability()" class="btn btn-primary" style="padding: 10px; justify-content: center; background: linear-gradient(135deg, #10b981, #047857); font-weight: 700;">
+                    <i class="fa-solid fa-chart-pie"></i> Calculate Net Profit & ROI %
+                  </button>
+                </form>
+
+                <!-- Calculator Result Panel -->
+                <div id="calcResultPanel" style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Financial Analysis Breakdown</span>
+                    <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 4px;" id="calcResultCropTitle">Paddy (Rice) - 3.0 Acres</h4>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                      <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                        <span>Total Expected Yield:</span>
+                        <strong id="calcTotalYieldText">66 Quintals</strong>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                        <span>Gross Expected Revenue:</span>
+                        <strong id="calcGrossRevenueText" style="color: #10b981;">₹1,55,100</strong>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                        <span>Total Cultivation Cost:</span>
+                        <strong id="calcTotalCostText" style="color: #ef4444;">₹75,600</strong>
+                      </div>
+                      <hr style="border: none; border-top: 1px dashed var(--border-color);">
+                      <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 800;">
+                        <span>Net Profit:</span>
+                        <strong id="calcNetProfitText" style="color: #10b981; font-size: 18px;">₹79,500</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 16px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: var(--radius-md); padding: 12px; text-align: center;">
+                    <span style="font-size: 11px; font-weight: 700; color: #047857;">RETURN ON INVESTMENT (ROI)</span>
+                    <h3 id="calcRoiPercentageText" style="font-size: 22px; font-weight: 900; color: #10b981; margin-top: 2px;">+105.15% Net ROI</h3>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Profit per Acre: <strong id="calcProfitPerAcre">₹26,500/Acre</strong></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: Contract Farming & B2B Deals -->
+            <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="margin-bottom: 16px;">
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-file-signature" style="color: #8b5cf6;"></i> Contract Farming & B2B Procurement Deals (कॉन्ट्रैक्ट फार्मिंग)
+                </h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                  Guaranteed price buyback offers by corporate food processors and exporters
+                </p>
+              </div>
+
+              <div id="contractsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- SECTION 4: Govt Subsidy & Agri-Loan Assistance -->
+            <div class="card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px;">
+              <div style="margin-bottom: 16px;">
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-building-columns" style="color: #3b82f6;"></i> Government Schemes & Agri-Loan Finder (सरकारी सब्सिडी एवं कृषि ऋण)
+                </h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                  Explore financial aid, crop insurance, and interest subvention schemes
+                </p>
+              </div>
+
+              <div id="subsidiesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                <!-- Populated dynamically -->
+              </div>
             </div>
 
           </div>
@@ -1764,6 +2014,66 @@
         <button class="btn btn-primary" id="transferAiToFormBtn" style="display: none; background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
           <i class="fa-solid fa-file-import"></i> Transfer Result to Main Form
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Create Crop Sale Listing Modal -->
+  <div class="modal-overlay" id="addListingModal">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #d97706, #b45309); color: white;">
+        <h3 style="color: white;"><i class="fa-solid fa-store"></i> Create Crop Sale Listing</h3>
+        <button class="icon-btn" id="closeAddListingModalBtn" style="color: white;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="addListingForm">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="form-group">
+              <label><i class="fa-solid fa-wheat-awn"></i> Crop Name & Variety *</label>
+              <input type="text" id="listCropTitle" placeholder="e.g. Basmati Rice (1509 Grade A)" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label><i class="fa-solid fa-boxes-stacked"></i> Harvest Quantity (Qtl) *</label>
+                <input type="number" id="listQuantity" placeholder="e.g. 50" required>
+              </div>
+              <div class="form-group">
+                <label><i class="fa-solid fa-indian-rupee-sign"></i> Asking Price (₹/Qtl) *</label>
+                <input type="number" id="listPrice" placeholder="e.g. 2450" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fa-solid fa-location-dot"></i> Farm Geotag Location *</label>
+              <input type="text" id="listLocation" placeholder="e.g. Sambalpur Farm Cluster, Odisha" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label><i class="fa-solid fa-user"></i> Farmer Contact Name *</label>
+                <input type="text" id="listFarmerName" placeholder="e.g. Rajesh Kumar" required>
+              </div>
+              <div class="form-group">
+                <label><i class="fa-solid fa-phone"></i> Mobile Number *</label>
+                <input type="text" id="listPhone" placeholder="e.g. 9876543210" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fa-solid fa-certificate"></i> Quality Grade / Organic Status</label>
+              <select id="listQualityGrade">
+                <option value="Grade A Premium">Grade A Premium (Export Quality)</option>
+                <option value="Standard Mandi Quality">Standard Mandi Quality</option>
+                <option value="Organic Certified">100% Organic Certified</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 700; background: linear-gradient(135deg, #d97706, #b45309); border: none; justify-content: center; margin-top: 6px;">
+              <i class="fa-solid fa-paper-plane"></i> Publish Crop Listing to Marketplace
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

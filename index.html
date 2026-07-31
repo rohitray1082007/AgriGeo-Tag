@@ -56,6 +56,10 @@
           <i class="fa-solid fa-cloud-sun-rain"></i>
           <span data-i18n="nav_weather">Advance Weather Station</span>
         </a>
+        <a class="nav-item" data-tab="tab-fields">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Farm Fields Directory</span>
+        </a>
         <a class="nav-item" data-tab="tab-mandi">
           <i class="fa-solid fa-store"></i>
           <span>Mandi Rates & Weather Sync</span>
@@ -1047,6 +1051,108 @@
 
             <!-- Mandi Rates Grid Cards -->
             <div id="mandiCardsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+              <!-- Filled dynamically by script.js -->
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TAB 7: Farm Fields Directory (सभी खेतों की विस्तृत सूची) -->
+        <section id="tab-fields" class="tab-content">
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Fields Header Banner -->
+            <div style="background: linear-gradient(135deg, #064e3b, #047857); color: white; border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-md);">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                <div>
+                  <h2 style="font-size: 20px; font-weight: 700; color: white; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-layer-group" style="color: #34d399;"></i> Farm Fields & Land Plots Directory (खेतों की सूची)
+                  </h2>
+                  <p style="font-size: 13px; color: #a7f3d0; margin-top: 4px;">
+                    Comprehensive inventory of registered agricultural fields, soil types, acreage, farmer ownership, and geotagged GPS locations.
+                  </p>
+                </div>
+
+                <button class="btn btn-primary" id="addFieldDirectoryBtn" style="background: #10b981; border: none; font-weight: 700;">
+                  <i class="fa-solid fa-plus"></i> Add New Field Plot
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary KPI Cards Bar -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; background: rgba(16, 185, 129, 0.12); color: #10b981; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                  <i class="fa-solid fa-vector-square"></i>
+                </div>
+                <div>
+                  <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Total Registered Plots</span>
+                  <h3 id="fieldsTotalCount" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">5 Plots</h3>
+                </div>
+              </div>
+
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; background: rgba(59, 130, 246, 0.12); color: #3b82f6; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                  <i class="fa-solid fa-ruler-combined"></i>
+                </div>
+                <div>
+                  <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Total Land Area</span>
+                  <h3 id="fieldsTotalArea" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">16.5 Acres</h3>
+                </div>
+              </div>
+
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                  <i class="fa-solid fa-mountain-sun"></i>
+                </div>
+                <div>
+                  <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Soil Diversity Types</span>
+                  <h3 id="fieldsSoilTypesCount" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">5 Soil Types</h3>
+                </div>
+              </div>
+
+              <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; background: rgba(139, 92, 246, 0.12); color: #8b5cf6; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                  <i class="fa-solid fa-seedling"></i>
+                </div>
+                <div>
+                  <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Avg Canopy Vigor</span>
+                  <h3 id="fieldsAvgVigor" style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px;">82% Vigor</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fields Filter & Toolbar -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+              <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px;">
+                <div style="position: relative; width: 100%;">
+                  <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px;"></i>
+                  <input type="text" id="fieldSearchInput" placeholder="Search by Field Name, Farmer, Soil Type or District..." style="width: 100%; padding: 9px 12px 9px 36px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 13px;">
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <select id="fieldSoilFilter" style="padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 12.5px; font-weight: 600;">
+                  <option value="ALL">🌱 All Soil Types</option>
+                  <option value="Alluvial Soil">Alluvial Soil</option>
+                  <option value="Loamy Soil">Loamy Soil</option>
+                  <option value="Clay Loam">Clay Loam</option>
+                  <option value="Black Cotton Soil">Black Cotton Soil</option>
+                  <option value="Red Sandy Soil">Red Sandy Soil</option>
+                </select>
+
+                <select id="fieldStatusFilter" style="padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-size: 12.5px; font-weight: 600;">
+                  <option value="ALL">🌾 All Health Conditions</option>
+                  <option value="Healthy">🟢 Healthy Fields</option>
+                  <option value="Need Water">🟡 Need Water</option>
+                  <option value="Disease">🔴 Disease Risk</option>
+                  <option value="Harvest Ready">🌾 Harvest Ready</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Fields Cards Grid -->
+            <div id="fieldsDirectoryGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
               <!-- Filled dynamically by script.js -->
             </div>
 

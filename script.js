@@ -284,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCropGrowthTimeline();
   initAiScannerModal();
   initMandiMarket();
+  initFieldsDirectory();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -354,6 +355,7 @@ function saveToStorage() {
   localStorage.setItem("cropData", JSON.stringify(cropRecords));
   renderDashboard();
   renderRecordsTable();
+  renderFieldsDirectory();
   updateMapMarkers();
   updateCharts();
 }
@@ -2612,6 +2614,137 @@ function renderMandiCards() {
 
     </div>
   `).join("");
+}
+
+// --- 19. Farm Fields Directory & Plot Management Engine ---
+function initFieldsDirectory() {
+  const searchInput = document.getElementById("fieldSearchInput");
+  const soilFilter = document.getElementById("fieldSoilFilter");
+  const statusFilter = document.getElementById("fieldStatusFilter");
+  const addBtn = document.getElementById("addFieldDirectoryBtn");
+
+  if (searchInput) searchInput.addEventListener("input", renderFieldsDirectory);
+  if (soilFilter) soilFilter.addEventListener("change", renderFieldsDirectory);
+  if (statusFilter) statusFilter.addEventListener("change", renderFieldsDirectory);
+
+  if (addBtn) {
+    addBtn.addEventListener("click", () => switchTab("tab-add"));
+  }
+
+  renderFieldsDirectory();
+}
+
+function renderFieldsDirectory() {
+  const grid = document.getElementById("fieldsDirectoryGrid");
+  if (!grid) return;
+
+  const query = (document.getElementById("fieldSearchInput")?.value || "").toLowerCase().trim();
+  const soilVal = document.getElementById("fieldSoilFilter")?.value || "ALL";
+  const statusVal = document.getElementById("fieldStatusFilter")?.value || "ALL";
+
+  // Update Summary KPI Bar
+  const countEl = document.getElementById("fieldsTotalCount");
+  const areaEl = document.getElementById("fieldsTotalArea");
+  const soilsEl = document.getElementById("fieldsSoilTypesCount");
+  const vigorEl = document.getElementById("fieldsAvgVigor");
+
+  const totalAcres = cropRecords.reduce((sum, r) => sum + (parseFloat(r.fieldArea) || 2.0), 0);
+  const uniqueSoils = new Set(cropRecords.map(r => r.soilType || 'Soil Field')).size;
+  const avgVigorScore = cropRecords.length > 0
+    ? Math.round(cropRecords.reduce((sum, r) => sum + (r.healthScore || 80), 0) / cropRecords.length)
+    : 0;
+
+  if (countEl) countEl.textContent = `${cropRecords.length} Plots`;
+  if (areaEl) areaEl.textContent = `${totalAcres.toFixed(1)} Acres`;
+  if (soilsEl) soilsEl.textContent = `${uniqueSoils} Soil Types`;
+  if (vigorEl) vigorEl.textContent = `${avgVigorScore}% Vigor`;
+
+  // Filter records
+  const filtered = cropRecords.filter(r => {
+    const matchesQuery = !query || 
+      (r.crop && r.crop.toLowerCase().includes(query)) ||
+      (r.farmerName && r.farmerName.toLowerCase().includes(query)) ||
+      (r.soilType && r.soilType.toLowerCase().includes(query)) ||
+      (r.locationName && r.locationName.toLowerCase().includes(query));
+
+    const matchesSoil = soilVal === "ALL" || r.soilType === soilVal;
+    const matchesStatus = statusVal === "ALL" || r.status === statusVal;
+
+    return matchesQuery && matchesSoil && matchesStatus;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted); font-size: 13px;">No farm fields found matching the filter criteria.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((r, idx) => `
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+      
+      <div style="position: relative; height: 160px; overflow: hidden;">
+        <img src="${r.imageUrl}" alt="${r.crop}" style="width: 100%; height: 100%; object-fit: cover;">
+        <div style="position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.65); color: white; padding: 4px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; backdrop-filter: blur(4px);">
+          📍 Plot #${idx + 101}
+        </div>
+        <div style="position: absolute; top: 12px; right: 12px;">
+          <span class="badge badge-${r.status.toLowerCase().replace(/\s+/g, '')}">${r.status}</span>
+        </div>
+      </div>
+
+      <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
+        
+        <div>
+          <h4 style="font-size: 16px; font-weight: 700; color: var(--text-main);">${r.crop} Field</h4>
+          <span style="font-size: 12px; color: var(--primary-700); font-weight: 600;">
+            <i class="fa-solid fa-mountain-sun"></i> ${r.soilType || 'Soil Field'} &bull; 📐 ${r.fieldArea || '2.0 Acres'}
+          </span>
+        </div>
+
+        <div style="background: var(--bg-main); border-radius: var(--radius-md); padding: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-muted);"><i class="fa-solid fa-user-gear"></i> Owner / Farmer:</span>
+            <strong style="color: var(--text-main);">${r.farmerName || 'Anonymous'}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-muted);"><i class="fa-solid fa-heart-pulse"></i> Canopy Vigor:</span>
+            <strong style="color: #10b981;">${r.healthScore || 90}% Health Index</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-muted);"><i class="fa-solid fa-calendar-day"></i> Last Inspection:</span>
+            <span style="color: var(--text-main); font-size: 11px;">${r.date || 'Recent'}</span>
+          </div>
+        </div>
+
+        <div style="font-size: 11.5px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.4;">
+          <i class="fa-solid fa-location-dot" style="color: var(--primary-600); margin-top: 2px;"></i>
+          <span>${r.locationName || 'Geotagged Sector'} (${r.latitude.toFixed(4)}, ${r.longitude.toFixed(4)})</span>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button class="btn btn-outline" style="padding: 6px 10px; font-size: 11.5px;" onclick="locateFieldOnMap(${r.latitude}, ${r.longitude})">
+            <i class="fa-solid fa-map-pin"></i> View on Map
+          </button>
+          <button class="btn btn-primary" style="padding: 6px 10px; font-size: 11.5px;" onclick="viewRecordDetails('${r.id}')">
+            <i class="fa-solid fa-circle-info"></i> Plot Details
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  `).join("");
+}
+
+function locateFieldOnMap(lat, lng) {
+  switchTab("tab-map");
+  if (map) {
+    map.setView([lat, lng], 15);
+    const marker = mapMarkers.find(m => {
+      const pos = m.getLatLng();
+      return Math.abs(pos.lat - lat) < 0.001 && Math.abs(pos.lng - lng) < 0.001;
+    });
+    if (marker) marker.openPopup();
+  }
 }
 
 

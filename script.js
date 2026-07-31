@@ -2474,6 +2474,10 @@ function processModalLeafScan(file) {
         handleFileUploadWithExifAndAi({ target: { files: [file] } });
       }
     }, 1500);
+  };
+  reader.readAsDataURL(file);
+}
+
 // --- 18. Live Mandi Market Prices & Weather Sync Engine ---
 const MANDI_PRICE_DATABASE = [
   { crop: "Paddy", name: "Paddy / Rice (धान)", state: "Odisha", mandi: "Khordha Mandi", min: 2150, max: 2450, modal: 2300, msp: 2300, trend: "▲ +₹50", trendClass: "healthy", icon: "🌾" },

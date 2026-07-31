@@ -2489,15 +2489,63 @@ function initMandiMarket() {
   const stateFilter = document.getElementById("mandiStateFilter");
   const cropFilter = document.getElementById("mandiCropFilter");
   const navWidget = document.getElementById("topNavMandiWidget");
+  const calcCropSelect = document.getElementById("calcCropSelect");
+  const calcQuantityInput = document.getElementById("calcQuantityInput");
 
   if (stateFilter) stateFilter.addEventListener("change", renderMandiCards);
   if (cropFilter) cropFilter.addEventListener("change", renderMandiCards);
+  if (calcCropSelect) calcCropSelect.addEventListener("change", updateMandiCalculator);
+  if (calcQuantityInput) calcQuantityInput.addEventListener("input", updateMandiCalculator);
 
   if (navWidget) {
     navWidget.addEventListener("click", () => switchTab("tab-mandi"));
   }
 
   renderMandiCards();
+  updateMandiCalculator();
+
+  // Rotate Top Navbar Ticker every 4 seconds
+  let tickerIdx = 0;
+  setInterval(() => {
+    const navText = document.getElementById("navMandiText");
+    if (!navText) return;
+    const item = MANDI_PRICE_DATABASE[tickerIdx % MANDI_PRICE_DATABASE.length];
+    navText.innerHTML = `${item.icon} ${item.crop}: ₹${item.modal.toLocaleString('en-IN')}/Qtl (${item.trend})`;
+    tickerIdx++;
+  }, 4000);
+}
+
+function updateMandiCalculator() {
+  const cropVal = document.getElementById("calcCropSelect")?.value || "Paddy";
+  const qty = parseFloat(document.getElementById("calcQuantityInput")?.value) || 0;
+  const totalValEl = document.getElementById("calcTotalValueText");
+  const mspValEl = document.getElementById("calcMspValueText");
+  const adviceEl = document.getElementById("calcRecommendationText");
+  const badgeEl = document.getElementById("calcBadgeText");
+
+  const item = MANDI_PRICE_DATABASE.find(c => c.crop === cropVal) || MANDI_PRICE_DATABASE[0];
+  const marketTotal = item.modal * qty;
+  const mspTotal = (item.msp || item.modal) * qty;
+
+  if (totalValEl) totalValEl.textContent = `₹${marketTotal.toLocaleString('en-IN')}`;
+  if (mspValEl) mspValEl.textContent = `₹${mspTotal.toLocaleString('en-IN')}`;
+
+  if (adviceEl && badgeEl) {
+    const diff = marketTotal - mspTotal;
+    if (diff > 0) {
+      adviceEl.innerHTML = `🔥 Market price is higher than Govt MSP! You earn <strong>+₹${diff.toLocaleString('en-IN')} extra profit</strong> by selling now.`;
+      badgeEl.className = "badge badge-healthy";
+      badgeEl.textContent = "High Profit Margin";
+    } else if (diff < 0) {
+      adviceEl.innerHTML = `⚠️ Market price is below MSP. Consider selling at Govt Procurement Center to gain <strong>+₹${Math.abs(diff).toLocaleString('en-IN')} more</strong>.`;
+      badgeEl.className = "badge badge-disease";
+      badgeEl.textContent = "Below MSP Warning";
+    } else {
+      adviceEl.innerHTML = `💡 Market price aligns with Govt MSP rate (₹${item.modal}/Qtl).`;
+      badgeEl.className = "badge badge-healthy";
+      badgeEl.textContent = "Fair Market Price";
+    }
+  }
 }
 
 function renderMandiCards() {

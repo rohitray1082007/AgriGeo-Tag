@@ -1005,6 +1005,46 @@
               <span class="badge badge-healthy" style="font-size: 12px; padding: 6px 14px;">✅ Safe Transport Day</span>
             </div>
 
+            <!-- Live Mandi Revenue & MSP Profit Calculator -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);">
+              <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-calculator" style="color: #10b981;"></i> 📈 Live Mandi Revenue & Profit Estimator
+              </h3>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end;">
+                <div>
+                  <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Select Crop Commodity</label>
+                  <select id="calcCropSelect" style="width: 100%; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-weight: 600;">
+                    <option value="Paddy">🌾 Paddy / Rice (धान) - ₹2,300/Qtl</option>
+                    <option value="Wheat">🌾 Wheat (गेहूं) - ₹2,420/Qtl</option>
+                    <option value="Maize">🌽 Maize (मक्का) - ₹2,150/Qtl</option>
+                    <option value="Potato">🥔 Potato (आलू) - ₹1,850/Qtl</option>
+                    <option value="Cotton">☁️ Cotton (कपास) - ₹7,150/Qtl</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Harvest Quantity (Quintals)</label>
+                  <input type="number" id="calcQuantityInput" value="50" min="1" max="10000" style="width: 100%; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); font-weight: 600;">
+                </div>
+
+                <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: var(--radius-md); padding: 10px 16px; text-align: center;">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Est. Total Market Value</span>
+                  <h4 id="calcTotalValueText" style="font-size: 18px; font-weight: 800; color: #059669; margin-top: 2px;">₹1,15,000</h4>
+                </div>
+
+                <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; border-radius: var(--radius-md); padding: 10px 16px; text-align: center;">
+                  <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Govt MSP Value</span>
+                  <h4 id="calcMspValueText" style="font-size: 18px; font-weight: 800; color: #2563eb; margin-top: 2px;">₹1,15,000</h4>
+                </div>
+              </div>
+
+              <div id="calcRecommendationBanner" style="margin-top: 14px; padding: 10px 14px; background: var(--bg-main); border-radius: var(--radius-md); font-size: 12px; display: flex; align-items: center; justify-content: space-between;">
+                <span id="calcRecommendationText" style="color: var(--text-main); font-weight: 600;">💡 Selling in market gives <strong>Equal to Govt MSP</strong> rate.</span>
+                <span class="badge badge-healthy" id="calcBadgeText">Good Price to Sell</span>
+              </div>
+            </div>
+
             <!-- Mandi Rates Grid Cards -->
             <div id="mandiCardsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
               <!-- Filled dynamically by script.js -->

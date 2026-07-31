@@ -286,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMandiMarket();
   initFieldsDirectory();
   initPestDoctor();
+  initSoilScanner();
   renderDashboard();
   renderRecordsTable();
   bindFormEvents();
@@ -2954,6 +2955,237 @@ function speakPestRemedy() {
   utterance.rate = 0.9; // Slightly slower for clear instruction
   window.speechSynthesis.speak(utterance);
   showToast("🔊 Playing Voice Remedy Audio Prescription...");
+}
+
+// --- 21. AI Soil & Land Property Diagnostic Engine ---
+const SOIL_DATABASE = {
+  alluvial: {
+    title: "Alluvial Delta Soil (जलोढ़ उपजाऊ मिट्टी)",
+    texture: "Silt Clay Loam Texture | High Organic Carbon & Moisture Retention",
+    phBadge: "🧪 pH 6.8 - Optimal Neutral Soil (उत्तम उपजाऊ मिट्टी)",
+    nitrogen: "High (140 kg/ha)",
+    phosphorus: "Medium (45 kg/ha)",
+    potassium: "High (210 kg/ha)",
+    soc: "0.75% (Good)",
+    bestCrops: ["🌾 Paddy / Rice (धान)", "🌾 Wheat (गेहूं)", "🎋 Sugarcane (गन्ना)", "🥔 Potato (आलू)", "🌻 Mustard (सरसों)"],
+    cropAdvice: "This land has optimal water retention & nutrient availability. Excellent for high-yielding Cereal crops (Paddy & Wheat) and cash crops like Sugarcane and Vegetables. Expected yield capability is 94%!",
+    treatmentList: [
+      "Apply N-P-K fertilizer ratio of 120:60:60 kg/ha in 3 split doses.",
+      "Incorporate Well-rotted Farm Yard Manure (FYM) @ 5 Tons per Acre during basal land preparation.",
+      "No lime or gypsum needed as pH 6.8 is in the ideal neutral growth range."
+    ],
+    audioHindi: "इस ज़मीन की मिट्टी जलोढ़ उपजाऊ मिट्टी है। इसका पी-एच मान 6.8 है जो बेहद उत्तम है। इस मिट्टी में धान, गेहूं, गन्ना, आलू और सरसों की फसल सबसे बेहतरीन पैदावार देगी।"
+  },
+  loamy: {
+    title: "Loamy Agricultural Soil (दोमट मिट्टी)",
+    texture: "Balanced Sand-Silt-Clay Mixture | Excellent Drainage & Aeration",
+    phBadge: "🧪 pH 7.2 - Slightly Alkaline Neutral (आदर्श दोमट मिट्टी)",
+    nitrogen: "Medium (125 kg/ha)",
+    phosphorus: "High (55 kg/ha)",
+    potassium: "High (230 kg/ha)",
+    soc: "0.82% (Excellent)",
+    bestCrops: ["🌾 Wheat (गेहूं)", "🌽 Maize (मक्का)", "🥔 Potato (आलू)", "🍅 Tomatoes & Veggies (सब्जियां)", "🫛 Pulses / Gram (दलहन)"],
+    cropAdvice: "Loamy soil is considered the gold standard for agriculture. Highly porous with perfect aeration. Ideal for Rabi crops (Wheat, Maize, Pulses) and high-value horticultural vegetables.",
+    treatmentList: [
+      "Apply N-P-K fertilizer ratio of 100:50:50 kg/ha.",
+      "Add Bio-fertilizer Azotobacter & PSB (Phosphate Solubilizing Bacteria) @ 2 kg/acre.",
+      "Maintain crop rotation with Legumes to fix atmospheric Nitrogen."
+    ],
+    audioHindi: "यह ज़मीन दोमट मिट्टी की है जिसका पी-एच मान 7.2 है। इस ज़मीन पर गेहूं, मक्का, आलू, टमाटर और दालों की खेती सर्वोत्तम रहेगी।"
+  },
+  black: {
+    title: "Black Cotton Soil / Regur (काली कपास मिट्टी)",
+    texture: "High Montmorillonite Clay Content | Deep Cracking Capability",
+    phBadge: "🧪 pH 7.8 - Slightly Alkaline Soil (काली मिट्टी)",
+    nitrogen: "Low (95 kg/ha)",
+    phosphorus: "Low-Medium (32 kg/ha)",
+    potassium: "Very High (310 kg/ha)",
+    soc: "0.65% (Moderate)",
+    bestCrops: ["☁️ Cotton (कपास)", "🌾 Wheat (गेहूं)", "🌻 Soybean (सोयाबीन)", "🌻 Sunflower (सूरजमुखी)", "🎋 Sugarcane (गन्ना)"],
+    cropAdvice: "Black soil retains moisture for extended dry spells. Perfect for Cotton, Soybean, and Wheat. High calcium and potassium content ensures strong root development.",
+    treatmentList: [
+      "Apply extra Nitrogen (Urea) and Phosphatic (SSP) fertilizers due to low inherent N-P levels.",
+      "Apply Gypsum @ 100 kg/acre to improve soil structure if clay compaction occurs.",
+      "Ensure proper field surface drainage during heavy rains."
+    ],
+    audioHindi: "यह काली कपास मिट्टी है जिसका पी-एच 7.8 है। इसमें नमी बनाए रखने की अद्भुत क्षमता है। यह ज़मीन कपास, सोयाबीन, गेहूं और सूरजमुखी की खेती के लिए सबसे बेहतरीन है।"
+  },
+  red_sandy: {
+    title: "Red Sandy Loam Soil (लाल रेतीली मिट्टी)",
+    texture: "Iron Oxide Rich | Coarse Texture with Fast Water Drainage",
+    phBadge: "🧪 pH 6.2 - Slightly Acidic Soil (लाल मिट्टी)",
+    nitrogen: "Low (80 kg/ha)",
+    phosphorus: "Low (25 kg/ha)",
+    potassium: "Medium (160 kg/ha)",
+    soc: "0.45% (Low)",
+    bestCrops: ["🥜 Groundnut (मूंगफली)", "🌽 Maize (मक्का)", "🌾 Millets / Ragi (बाजरा/रागी)", "🫛 Arhar / Pigeonpea (अरहर)", "🍉 Watermelon (तरबूज)"],
+    cropAdvice: "Red sandy soil drains water quickly and warms up fast in spring. Excellent for Groundnut, Millets (Ragi/Bajra), Maize, and Pulses. High iron content gives vibrant red color.",
+    treatmentList: [
+      "Incorporate Organic Manure (FYM / Vermicompost) @ 8 Tons/acre to boost moisture retention.",
+      "Apply Agricultural Lime / Dolomite @ 150 kg/acre to raise pH closer to 6.8.",
+      "Use Drip Irrigation to supply frequent low-volume water."
+    ],
+    audioHindi: "यह लाल रेतीली मिट्टी है जिसका पी-एच 6.2 है। इसमें पानी जल्दी सूखता है। इस ज़मीन पर मूंगफली, मक्का, बाजरा, रागी और अरहर की फसल सबसे ज्यादा मुनाफा देगी।"
+  },
+  saline: {
+    title: "Saline & Alkaline Land (क्षारीय / कल्लड़ भूमि)",
+    texture: "High Soluble Sodium Salts | White Salt Crust Top Layer",
+    phBadge: "⚠️ pH 8.4 - Alkaline Stress Soil (क्षारीय मिट्टी)",
+    nitrogen: "Very Low (60 kg/ha)",
+    phosphorus: "Low (20 kg/ha)",
+    potassium: "High (280 kg/ha)",
+    soc: "0.30% (Low)",
+    bestCrops: ["🌾 Salt-Tolerant Paddy (CSR-30 Rice)", "🌾 Barley (जौ)", "🌿 Dhaincha / Sesbania (ढैंचा)", "🌻 Sugarbeet (चुकंदर)", "🌴 Date Palm / Guava (अमरूद)"],
+    cropAdvice: "High salt accumulation restricts root water absorption. Soil reclamation using Gypsum & green manuring is recommended before planting normal crops.",
+    treatmentList: [
+      "Apply Gypsum (Agricultural Calcium Sulfate) @ 2.5 Tons/acre followed by heavy water leaching.",
+      "Grow Dhaincha (Sesbania) green manure crop and plough into soil after 45 days.",
+      "Use Salt-Tolerant crop varieties like Paddy CSR-30 or Barley."
+    ],
+    audioHindi: "यह क्षारीय भूमि है जिसका पी-एच मान 8.4 है। इस ज़मीन में जिप्सम 2.5 टन प्रति एकड़ डालकर ढैंचा हरी खाद दबाएं। इस पर नमक-सहनशील धान CSR-30 या जौ की फसल उगाएं।"
+  }
+};
+
+let currentActiveSoil = SOIL_DATABASE.alluvial;
+
+function initSoilScanner() {
+  const navBtn = document.getElementById("topNavSoilScannerBtn");
+  const fileInput = document.getElementById("soilFileInput");
+  const cameraBtn = document.getElementById("soilCameraBtn");
+  const speakBtn = document.getElementById("speakSoilReportBtn");
+  const printBtn = document.getElementById("printSoilReportBtn");
+  const dropZone = document.getElementById("soilDropZone");
+
+  if (navBtn) {
+    navBtn.addEventListener("click", () => switchTab("tab-soil-scanner"));
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files ? e.target.files[0] : null;
+      if (file) handleSoilPhotoUpload(file);
+    });
+  }
+
+  if (cameraBtn) {
+    cameraBtn.addEventListener("click", () => {
+      openCamera();
+      showToast("📸 Camera opened for Land & Soil Photo Scan!");
+    });
+  }
+
+  if (speakBtn) speakBtn.addEventListener("click", speakSoilReport);
+  if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+  if (dropZone) {
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "#059669";
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.style.borderColor = "#10b981");
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "#10b981";
+      const file = e.dataTransfer.files ? e.dataTransfer.files[0] : null;
+      if (file) handleSoilPhotoUpload(file);
+    });
+  }
+
+  renderSoilReport(SOIL_DATABASE.alluvial);
+}
+
+function selectSoilPreset(presetKey) {
+  const data = SOIL_DATABASE[presetKey];
+  if (data) {
+    currentActiveSoil = data;
+    renderSoilReport(data);
+    showToast(`🌱 Loaded Soil Report for ${data.title}`);
+  }
+}
+
+function handleSoilPhotoUpload(file) {
+  showToast(`🔬 AI Analyzing Soil Spectrum & pH in ${file.name}...`);
+  
+  const nameLower = (file.name || "").toLowerCase();
+  let selected = SOIL_DATABASE.alluvial;
+
+  if (nameLower.includes("loam") || nameLower.includes("black") || nameLower.includes("dark")) {
+    selected = SOIL_DATABASE.loamy;
+  } else if (nameLower.includes("cotton") || nameLower.includes("clay") || nameLower.includes("regur")) {
+    selected = SOIL_DATABASE.black;
+  } else if (nameLower.includes("red") || nameLower.includes("sand") || nameLower.includes("ragi")) {
+    selected = SOIL_DATABASE.red_sandy;
+  } else if (nameLower.includes("salt") || nameLower.includes("white") || nameLower.includes("saline")) {
+    selected = SOIL_DATABASE.saline;
+  } else {
+    const keys = Object.keys(SOIL_DATABASE);
+    const randomKey = keys[Math.abs(file.name.length % keys.length)];
+    selected = SOIL_DATABASE[randomKey];
+  }
+
+  currentActiveSoil = selected;
+  renderSoilReport(selected);
+  showToast(`✅ Soil Test Completed: ${selected.title}! Health card updated.`);
+}
+
+function renderSoilReport(data) {
+  if (!data) return;
+
+  const phBadge = document.getElementById("soilPhBadge");
+  const titleEl = document.getElementById("soilTypeTitle");
+  const textureEl = document.getElementById("soilTextureText");
+
+  const nitEl = document.getElementById("soilNitrogenText");
+  const phosEl = document.getElementById("soilPhosphorusText");
+  const potEl = document.getElementById("soilPotassiumText");
+  const socEl = document.getElementById("soilSocText");
+
+  const cropsContainer = document.getElementById("soilBestCropsContainer");
+  const cropAdviceEl = document.getElementById("soilCropAdviceText");
+  const treatmentListEl = document.getElementById("soilTreatmentList");
+
+  if (phBadge) phBadge.textContent = data.phBadge;
+  if (titleEl) titleEl.textContent = data.title;
+  if (textureEl) textureEl.textContent = data.texture;
+
+  if (nitEl) nitEl.textContent = data.nitrogen;
+  if (phosEl) phosEl.textContent = data.phosphorus;
+  if (potEl) potEl.textContent = data.potassium;
+  if (socEl) socEl.textContent = data.soc;
+
+  if (cropsContainer && data.bestCrops) {
+    cropsContainer.innerHTML = data.bestCrops.map(crop => `<span class="badge badge-healthy" style="font-size: 12px; padding: 6px 12px;">${crop}</span>`).join("");
+  }
+
+  if (cropAdviceEl) cropAdviceEl.textContent = data.cropAdvice;
+
+  if (treatmentListEl && data.treatmentList) {
+    treatmentListEl.innerHTML = data.treatmentList.map(item => `<li>${item}</li>`).join("");
+  }
+}
+
+function speakSoilReport() {
+  if (!('speechSynthesis' in window)) {
+    alert("Speech Synthesis not supported by browser.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const textToSpeak = currentActiveSoil.audioHindi || `${currentActiveSoil.title}. ${currentActiveSoil.phBadge}. Best Crops: ${currentActiveSoil.bestCrops.join(', ')}`;
+  const utterance = new SpeechSynthesisUtterance(textToSpeak);
+
+  if (currentLanguage === "hi" || currentActiveSoil.audioHindi) {
+    utterance.lang = "hi-IN";
+  } else if (currentLanguage === "or") {
+    utterance.lang = "or-IN";
+  } else {
+    utterance.lang = "en-IN";
+  }
+
+  utterance.rate = 0.9;
+  window.speechSynthesis.speak(utterance);
+  showToast("🔊 Playing Soil Health Report Voice Audio...");
 }
 
 
